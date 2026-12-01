@@ -169,15 +169,15 @@ jobs:
             NGINX_CONFIG=nginx.production.conf
           tags: ${{ steps.ecr.outputs.registry }}/techops-frontend:${{ github.sha }}
 
-    deploy-production:
-      name: Deploy production
-      needs: publish-ecr
+  deploy-production:
+    name: Deploy production
+    needs: publish-ecr
 
-      if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
 
-      permissions:
-        id-token: write
-        contents: read
+    permissions:
+      id-token: write
+      contents: read
 
-      uses: ./.github/workflows/deploy-ec2.yml
+    uses: ./.github/workflows/deploy-ec2.yml
 
