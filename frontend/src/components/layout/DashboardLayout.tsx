@@ -1,23 +1,38 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { ChevronDown, Cpu, LogOut, Menu, UserRound, X } from 'lucide-react'
-import { useState } from 'react'
-import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
+import { Cpu, LogOut, Menu, UserRound, X } from 'lucide-react'
+import { useCallback, useState } from 'react'
+import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { Button } from '../ui/Button'
 import { DropdownMenu } from '../ui/DropdownMenu'
+import { AiAssistButton } from '../../features/assistant/AiAssistButton'
+import { AiAssistProvider } from '../../features/assistant/AiAssistProvider'
 import { ThemeToggle } from '../theme/ThemeToggle'
 import { logout } from '../../features/auth/auth-api'
 import { useCurrentUser } from '../../features/auth/use-current-user'
 import { clearSessionCache } from '../../features/auth/session-cache'
 import { getFormError } from '../../features/auth/form-error'
-import { navigation, navigationGroups } from './navigation-config'
+import { navigation, navigationSection } from './navigation-config'
+import { SidebarNavigation } from './SidebarNavigation'
 
 export function DashboardLayout() {
+  return <AiAssistProvider><DashboardShell /></AiAssistProvider>
+}
+
+function DashboardShell() {
   const [open, setOpen] = useState(false)
   const [collapsed, setCollapsed] = useState(() => localStorage.getItem('techops-nav-collapsed') === 'true')
   const location = useLocation()
-  const pageName = location.pathname === '/account' ? 'My account' : navigation.find(item => item.to === location.pathname)?.label ?? 'Workspace'
+  const { pathname } = location
+  const pageName = pathname === '/account' ? 'My account'
+    : pathname === '/technical-assistant' ? 'Technical Assistant'
+      : navigation.find(item => item.to === pathname)?.label ?? 'Workspace'
+  const section = navigationSection(pathname)
   const { data: user } = useCurrentUser()
   const visible = (item: typeof navigation[number]) => !item.permission || Boolean(user?.roles.some(role => ['admin', 'super-admin'].includes(role)) || user?.permissions.includes(item.permission))
+  const revealNavigation = useCallback(() => {
+    if (window.matchMedia('(max-width: 780px)').matches) setOpen(true)
+    else setCollapsed(false)
+  }, [])
   const queryClient = useQueryClient()
   const navigate = useNavigate()
   const logoutMutation = useMutation({
@@ -31,36 +46,31 @@ export function DashboardLayout() {
   return (
     <div className={`app-shell${collapsed ? ' nav-collapsed' : ''}`}>
       <aside id="main-navigation" className={open ? 'sidebar sidebar-open' : 'sidebar'}>
-        <div className="sidebar-brand"><span className="brand-mark"><Cpu /></span><span className="brand-name">TechOps</span><button className="icon-button mobile-only" aria-label="Close navigation" onClick={() => setOpen(false)}><X /></button></div>
-        <nav aria-label="Main navigation">
-          {navigationGroups.filter(group => group.items.some(visible)).map(group => {
-            const GroupIcon = group.items[0].icon
-            return (
-              <details className="nav-group" key={group.label}>
-                <summary className="nav-group-toggle" title={group.label}>
-                  <GroupIcon className="nav-group-icon" aria-hidden="true" />
-                  <span className="nav-group-label">{group.label}</span>
-                  <ChevronDown className="nav-group-chevron" aria-hidden="true" />
-                </summary>
-                <div className="nav-group-items">
-                  {group.items.filter(visible).map(({ label, icon: Icon, to }) => <NavLink key={label} to={to} title={collapsed ? label : undefined} aria-label={label} onClick={() => setOpen(false)}><Icon /><span className="nav-label">{label}</span></NavLink>)}
-                </div>
-              </details>
-            )
-          })}
-        </nav>
+        <div className="sidebar-brand">
+          <Link className="sidebar-home" to="/dashboard" aria-label="TechOps dashboard" title="Dashboard" onClick={() => setOpen(false)}>
+            <span className="brand-mark"><Cpu aria-hidden="true" /></span><span className="brand-name">TechOps</span>
+          </Link>
+          <button className="icon-button mobile-only" aria-label="Close navigation" onClick={() => setOpen(false)}><X /></button>
+        </div>
+        <SidebarNavigation visible={visible} onReveal={revealNavigation} onSelect={() => setOpen(false)} />
       </aside>
       {open && <button className="sidebar-scrim" aria-label="Close navigation" onClick={() => setOpen(false)} />}
       <div className="workspace">
         <header className="topbar">
-          <div className="topbar-start"><Button className="desktop-only" variant="ghost" size="icon" aria-label={collapsed ? 'Expand navigation' : 'Collapse navigation'} aria-expanded={!collapsed} aria-controls="main-navigation" onClick={() => { setCollapsed(!collapsed); localStorage.setItem('techops-nav-collapsed', String(!collapsed)) }}><Menu /></Button><Button className="mobile-only" variant="ghost" size="icon" aria-label={open ? 'Close navigation' : 'Open navigation'} aria-expanded={open} aria-controls="main-navigation" onClick={() => setOpen(!open)}><Menu /></Button><span className="topbar-title">{pageName}</span><span className="topbar-divider" /><span className="topbar-context">Retail & service operations</span></div>
+          <div className="topbar-start"><Button className="desktop-only" variant="ghost" size="icon" aria-label={collapsed ? 'Expand navigation' : 'Collapse navigation'} aria-expanded={!collapsed} aria-controls="main-navigation" onClick={() => { setCollapsed(!collapsed); localStorage.setItem('techops-nav-collapsed', String(!collapsed)) }}><Menu /></Button><Button className="mobile-only" variant="ghost" size="icon" aria-label={open ? 'Close navigation' : 'Open navigation'} aria-expanded={open} aria-controls="main-navigation" onClick={() => setOpen(!open)}><Menu /></Button>
+            <nav className="topbar-breadcrumbs" aria-label="Breadcrumb">
+              <Link to="/dashboard">TechOps</Link>
+              <span aria-hidden="true">/</span>
+              {section && <><span className="topbar-section">{section}</span><span className="topbar-section" aria-hidden="true">/</span></>}
+              <span className="topbar-page" aria-current="page" title={pageName}>{pageName}</span>
+            </nav>
+          </div>
           <div className="topbar-end">
-            <ThemeToggle />
-            <DropdownMenu label="Account menu" trigger={<>
-              <span className="avatar">{user?.name.slice(0, 2).toUpperCase()}</span>
-              <span className="account-menu-identity"><strong>{user?.name}</strong><small>{user?.roles[0]?.replaceAll('-', ' ')}</small></span>
-              <ChevronDown aria-hidden="true" />
-            </>} heading={<><strong>{user?.name}</strong><small>{user?.email}</small></>} items={[
+            <div className="topbar-tools" role="group" aria-label="Workspace controls">
+              <ThemeToggle />
+              <AiAssistButton />
+            </div>
+            <DropdownMenu label="Account menu" trigger={<UserRound aria-hidden="true" />} heading={<><strong>{user?.name}</strong><small>{user?.email}</small></>} items={[
               { label: 'My account', icon: UserRound, to: '/account' },
               { label: logoutMutation.isPending ? 'Signing out…' : 'Sign out', icon: LogOut, variant: 'danger', disabled: logoutMutation.isPending, onSelect: () => logoutMutation.mutate() },
             ]} />

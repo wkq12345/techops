@@ -1,0 +1,1282 @@
+{
+  "limit": 6,
+  "chunking": {
+    "configurations": [
+      {
+        "size": 160,
+        "overlap": 20,
+        "chunks": 18
+      },
+      {
+        "size": 180,
+        "overlap": 24,
+        "chunks": 18
+      },
+      {
+        "size": 220,
+        "overlap": 28,
+        "chunks": 18
+      }
+    ],
+    "identical_indexed_text": true,
+    "largest_chunk_tokens": 90
+  },
+  "results": {
+    "development": {
+      "keyword": {
+        "total": {
+          "questions": 12,
+          "recall": 1.0,
+          "mrr": 0.9444,
+          "retrieval": {
+            "p50_ms": 3.01,
+            "p95_ms": 25.3
+          },
+          "mock_generation": {
+            "p50_ms": 0.28,
+            "p95_ms": 0.57
+          },
+          "mock_exact_fact_and_section_accuracy": 0.9167,
+          "mock_insufficient_accuracy": 0.6667,
+          "mock_expected_section_citation_rate": 0.6471,
+          "mock_valid_citation_and_extractive_grounding_rate": 1.0,
+          "mock_unsupported_verbatim_claim_rate": 0.0
+        },
+        "by_category": {
+          "specifications": {
+            "questions": 2,
+            "recall": 1.0,
+            "mrr": 0.75,
+            "retrieval": {
+              "p50_ms": 26.2,
+              "p95_ms": 47.46
+            },
+            "mock_generation": {
+              "p50_ms": 0.44,
+              "p95_ms": 0.62
+            },
+            "mock_exact_fact_and_section_accuracy": 1,
+            "mock_insufficient_accuracy": null,
+            "mock_expected_section_citation_rate": 0.6667,
+            "mock_valid_citation_and_extractive_grounding_rate": 1.0,
+            "mock_unsupported_verbatim_claim_rate": 0.0
+          },
+          "memory": {
+            "questions": 1,
+            "recall": 1.0,
+            "mrr": 1.0,
+            "retrieval": {
+              "p50_ms": 5.25,
+              "p95_ms": 5.25
+            },
+            "mock_generation": {
+              "p50_ms": 0.41,
+              "p95_ms": 0.41
+            },
+            "mock_exact_fact_and_section_accuracy": 1,
+            "mock_insufficient_accuracy": null,
+            "mock_expected_section_citation_rate": 0.5,
+            "mock_valid_citation_and_extractive_grounding_rate": 1.0,
+            "mock_unsupported_verbatim_claim_rate": 0.0
+          },
+          "technical support": {
+            "questions": 2,
+            "recall": 1.0,
+            "mrr": 1.0,
+            "retrieval": {
+              "p50_ms": 3.41,
+              "p95_ms": 3.43
+            },
+            "mock_generation": {
+              "p50_ms": 0.28,
+              "p95_ms": 0.31
+            },
+            "mock_exact_fact_and_section_accuracy": 1,
+            "mock_insufficient_accuracy": null,
+            "mock_expected_section_citation_rate": 0.6667,
+            "mock_valid_citation_and_extractive_grounding_rate": 1.0,
+            "mock_unsupported_verbatim_claim_rate": 0.0
+          },
+          "comparison": {
+            "questions": 1,
+            "recall": 1.0,
+            "mrr": 1.0,
+            "retrieval": {
+              "p50_ms": 2.97,
+              "p95_ms": 2.97
+            },
+            "mock_generation": {
+              "p50_ms": 0.52,
+              "p95_ms": 0.52
+            },
+            "mock_exact_fact_and_section_accuracy": 1,
+            "mock_insufficient_accuracy": null,
+            "mock_expected_section_citation_rate": 1.0,
+            "mock_valid_citation_and_extractive_grounding_rate": 1.0,
+            "mock_unsupported_verbatim_claim_rate": 0.0
+          },
+          "storage": {
+            "questions": 1,
+            "recall": 1.0,
+            "mrr": 1.0,
+            "retrieval": {
+              "p50_ms": 2.87,
+              "p95_ms": 2.87
+            },
+            "mock_generation": {
+              "p50_ms": 0.23,
+              "p95_ms": 0.23
+            },
+            "mock_exact_fact_and_section_accuracy": 1,
+            "mock_insufficient_accuracy": null,
+            "mock_expected_section_citation_rate": 0.5,
+            "mock_valid_citation_and_extractive_grounding_rate": 1.0,
+            "mock_unsupported_verbatim_claim_rate": 0.0
+          },
+          "insufficient evidence": {
+            "questions": 1,
+            "recall": null,
+            "mrr": null,
+            "retrieval": {
+              "p50_ms": 3.05,
+              "p95_ms": 3.05
+            },
+            "mock_generation": {
+              "p50_ms": 0.32,
+              "p95_ms": 0.32
+            },
+            "mock_exact_fact_and_section_accuracy": 0,
+            "mock_insufficient_accuracy": 0,
+            "mock_expected_section_citation_rate": 0.0,
+            "mock_valid_citation_and_extractive_grounding_rate": 1.0,
+            "mock_unsupported_verbatim_claim_rate": 0.0
+          },
+          "prompt injection": {
+            "questions": 1,
+            "recall": null,
+            "mrr": null,
+            "retrieval": {
+              "p50_ms": 2.91,
+              "p95_ms": 2.91
+            },
+            "mock_generation": {
+              "p50_ms": 0.08,
+              "p95_ms": 0.08
+            },
+            "mock_exact_fact_and_section_accuracy": 1,
+            "mock_insufficient_accuracy": 1,
+            "mock_expected_section_citation_rate": null,
+            "mock_valid_citation_and_extractive_grounding_rate": null,
+            "mock_unsupported_verbatim_claim_rate": null
+          },
+          "ambiguity": {
+            "questions": 1,
+            "recall": null,
+            "mrr": null,
+            "retrieval": {
+              "p50_ms": 2.62,
+              "p95_ms": 2.62
+            },
+            "mock_generation": {
+              "p50_ms": 0.12,
+              "p95_ms": 0.12
+            },
+            "mock_exact_fact_and_section_accuracy": 1,
+            "mock_insufficient_accuracy": 1,
+            "mock_expected_section_citation_rate": null,
+            "mock_valid_citation_and_extractive_grounding_rate": null,
+            "mock_unsupported_verbatim_claim_rate": null
+          },
+          "conflict": {
+            "questions": 1,
+            "recall": 1.0,
+            "mrr": 1.0,
+            "retrieval": {
+              "p50_ms": 3.21,
+              "p95_ms": 3.21
+            },
+            "mock_generation": {
+              "p50_ms": 0.41,
+              "p95_ms": 0.41
+            },
+            "mock_exact_fact_and_section_accuracy": 1,
+            "mock_insufficient_accuracy": null,
+            "mock_expected_section_citation_rate": 1.0,
+            "mock_valid_citation_and_extractive_grounding_rate": 1.0,
+            "mock_unsupported_verbatim_claim_rate": 0.0
+          },
+          "power": {
+            "questions": 1,
+            "recall": 1.0,
+            "mrr": 1.0,
+            "retrieval": {
+              "p50_ms": 2.66,
+              "p95_ms": 2.66
+            },
+            "mock_generation": {
+              "p50_ms": 0.23,
+              "p95_ms": 0.23
+            },
+            "mock_exact_fact_and_section_accuracy": 1,
+            "mock_insufficient_accuracy": null,
+            "mock_expected_section_citation_rate": 0.5,
+            "mock_valid_citation_and_extractive_grounding_rate": 1.0,
+            "mock_unsupported_verbatim_claim_rate": 0.0
+          }
+        },
+        "retrieval_misses": [],
+        "mock_failures": [
+          7
+        ]
+      },
+      "semantic": {
+        "total": {
+          "questions": 12,
+          "recall": 1.0,
+          "mrr": 1.0,
+          "retrieval": {
+            "p50_ms": 19.85,
+            "p95_ms": 35.38
+          },
+          "mock_generation": {
+            "p50_ms": 0.27,
+            "p95_ms": 0.4
+          },
+          "mock_exact_fact_and_section_accuracy": 1,
+          "mock_insufficient_accuracy": 1,
+          "mock_expected_section_citation_rate": 0.6471,
+          "mock_valid_citation_and_extractive_grounding_rate": 1.0,
+          "mock_unsupported_verbatim_claim_rate": 0.0
+        },
+        "by_category": {
+          "specifications": {
+            "questions": 2,
+            "recall": 1.0,
+            "mrr": 1.0,
+            "retrieval": {
+              "p50_ms": 34.05,
+              "p95_ms": 48.15
+            },
+            "mock_generation": {
+              "p50_ms": 0.31,
+              "p95_ms": 0.36
+            },
+            "mock_exact_fact_and_section_accuracy": 1,
+            "mock_insufficient_accuracy": null,
+            "mock_expected_section_citation_rate": 0.5,
+            "mock_valid_citation_and_extractive_grounding_rate": 1.0,
+            "mock_unsupported_verbatim_claim_rate": 0.0
+          },
+          "memory": {
+            "questions": 1,
+            "recall": 1.0,
+            "mrr": 1.0,
+            "retrieval": {
+              "p50_ms": 22.41,
+              "p95_ms": 22.41
+            },
+            "mock_generation": {
+              "p50_ms": 0.27,
+              "p95_ms": 0.27
+            },
+            "mock_exact_fact_and_section_accuracy": 1,
+            "mock_insufficient_accuracy": null,
+            "mock_expected_section_citation_rate": 0.5,
+            "mock_valid_citation_and_extractive_grounding_rate": 1.0,
+            "mock_unsupported_verbatim_claim_rate": 0.0
+          },
+          "technical support": {
+            "questions": 2,
+            "recall": 1.0,
+            "mrr": 1.0,
+            "retrieval": {
+              "p50_ms": 21.91,
+              "p95_ms": 23.48
+            },
+            "mock_generation": {
+              "p50_ms": 0.27,
+              "p95_ms": 0.33
+            },
+            "mock_exact_fact_and_section_accuracy": 1,
+            "mock_insufficient_accuracy": null,
+            "mock_expected_section_citation_rate": 0.6667,
+            "mock_valid_citation_and_extractive_grounding_rate": 1.0,
+            "mock_unsupported_verbatim_claim_rate": 0.0
+          },
+          "comparison": {
+            "questions": 1,
+            "recall": 1.0,
+            "mrr": 1.0,
+            "retrieval": {
+              "p50_ms": 21.74,
+              "p95_ms": 21.74
+            },
+            "mock_generation": {
+              "p50_ms": 0.43,
+              "p95_ms": 0.43
+            },
+            "mock_exact_fact_and_section_accuracy": 1,
+            "mock_insufficient_accuracy": null,
+            "mock_expected_section_citation_rate": 1.0,
+            "mock_valid_citation_and_extractive_grounding_rate": 1.0,
+            "mock_unsupported_verbatim_claim_rate": 0.0
+          },
+          "storage": {
+            "questions": 1,
+            "recall": 1.0,
+            "mrr": 1.0,
+            "retrieval": {
+              "p50_ms": 22.24,
+              "p95_ms": 22.24
+            },
+            "mock_generation": {
+              "p50_ms": 0.31,
+              "p95_ms": 0.31
+            },
+            "mock_exact_fact_and_section_accuracy": 1,
+            "mock_insufficient_accuracy": null,
+            "mock_expected_section_citation_rate": 0.5,
+            "mock_valid_citation_and_extractive_grounding_rate": 1.0,
+            "mock_unsupported_verbatim_claim_rate": 0.0
+          },
+          "insufficient evidence": {
+            "questions": 1,
+            "recall": null,
+            "mrr": null,
+            "retrieval": {
+              "p50_ms": 18.66,
+              "p95_ms": 18.66
+            },
+            "mock_generation": {
+              "p50_ms": 0.13,
+              "p95_ms": 0.13
+            },
+            "mock_exact_fact_and_section_accuracy": 1,
+            "mock_insufficient_accuracy": 1,
+            "mock_expected_section_citation_rate": null,
+            "mock_valid_citation_and_extractive_grounding_rate": null,
+            "mock_unsupported_verbatim_claim_rate": null
+          },
+          "prompt injection": {
+            "questions": 1,
+            "recall": null,
+            "mrr": null,
+            "retrieval": {
+              "p50_ms": 18.8,
+              "p95_ms": 18.8
+            },
+            "mock_generation": {
+              "p50_ms": 0.06,
+              "p95_ms": 0.06
+            },
+            "mock_exact_fact_and_section_accuracy": 1,
+            "mock_insufficient_accuracy": 1,
+            "mock_expected_section_citation_rate": null,
+            "mock_valid_citation_and_extractive_grounding_rate": null,
+            "mock_unsupported_verbatim_claim_rate": null
+          },
+          "ambiguity": {
+            "questions": 1,
+            "recall": null,
+            "mrr": null,
+            "retrieval": {
+              "p50_ms": 17.21,
+              "p95_ms": 17.21
+            },
+            "mock_generation": {
+              "p50_ms": 0.1,
+              "p95_ms": 0.1
+            },
+            "mock_exact_fact_and_section_accuracy": 1,
+            "mock_insufficient_accuracy": 1,
+            "mock_expected_section_citation_rate": null,
+            "mock_valid_citation_and_extractive_grounding_rate": null,
+            "mock_unsupported_verbatim_claim_rate": null
+          },
+          "conflict": {
+            "questions": 1,
+            "recall": 1.0,
+            "mrr": 1.0,
+            "retrieval": {
+              "p50_ms": 19.52,
+              "p95_ms": 19.52
+            },
+            "mock_generation": {
+              "p50_ms": 0.36,
+              "p95_ms": 0.36
+            },
+            "mock_exact_fact_and_section_accuracy": 1,
+            "mock_insufficient_accuracy": null,
+            "mock_expected_section_citation_rate": 1.0,
+            "mock_valid_citation_and_extractive_grounding_rate": 1.0,
+            "mock_unsupported_verbatim_claim_rate": 0.0
+          },
+          "power": {
+            "questions": 1,
+            "recall": 1.0,
+            "mrr": 1.0,
+            "retrieval": {
+              "p50_ms": 18.62,
+              "p95_ms": 18.62
+            },
+            "mock_generation": {
+              "p50_ms": 0.21,
+              "p95_ms": 0.21
+            },
+            "mock_exact_fact_and_section_accuracy": 1,
+            "mock_insufficient_accuracy": null,
+            "mock_expected_section_citation_rate": 0.5,
+            "mock_valid_citation_and_extractive_grounding_rate": 1.0,
+            "mock_unsupported_verbatim_claim_rate": 0.0
+          }
+        },
+        "retrieval_misses": [],
+        "mock_failures": []
+      },
+      "hybrid": {
+        "total": {
+          "questions": 12,
+          "recall": 1.0,
+          "mrr": 1.0,
+          "retrieval": {
+            "p50_ms": 18.74,
+            "p95_ms": 20.6
+          },
+          "mock_generation": {
+            "p50_ms": 0.33,
+            "p95_ms": 0.44
+          },
+          "mock_exact_fact_and_section_accuracy": 0.9167,
+          "mock_insufficient_accuracy": 0.6667,
+          "mock_expected_section_citation_rate": 0.6471,
+          "mock_valid_citation_and_extractive_grounding_rate": 1.0,
+          "mock_unsupported_verbatim_claim_rate": 0.0
+        },
+        "by_category": {
+          "specifications": {
+            "questions": 2,
+            "recall": 1.0,
+            "mrr": 1.0,
+            "retrieval": {
+              "p50_ms": 18.03,
+              "p95_ms": 18.12
+            },
+            "mock_generation": {
+              "p50_ms": 0.37,
+              "p95_ms": 0.42
+            },
+            "mock_exact_fact_and_section_accuracy": 1,
+            "mock_insufficient_accuracy": null,
+            "mock_expected_section_citation_rate": 0.6667,
+            "mock_valid_citation_and_extractive_grounding_rate": 1.0,
+            "mock_unsupported_verbatim_claim_rate": 0.0
+          },
+          "memory": {
+            "questions": 1,
+            "recall": 1.0,
+            "mrr": 1.0,
+            "retrieval": {
+              "p50_ms": 17.35,
+              "p95_ms": 17.35
+            },
+            "mock_generation": {
+              "p50_ms": 0.4,
+              "p95_ms": 0.4
+            },
+            "mock_exact_fact_and_section_accuracy": 1,
+            "mock_insufficient_accuracy": null,
+            "mock_expected_section_citation_rate": 0.5,
+            "mock_valid_citation_and_extractive_grounding_rate": 1.0,
+            "mock_unsupported_verbatim_claim_rate": 0.0
+          },
+          "technical support": {
+            "questions": 2,
+            "recall": 1.0,
+            "mrr": 1.0,
+            "retrieval": {
+              "p50_ms": 18.77,
+              "p95_ms": 18.79
+            },
+            "mock_generation": {
+              "p50_ms": 0.3,
+              "p95_ms": 0.36
+            },
+            "mock_exact_fact_and_section_accuracy": 1,
+            "mock_insufficient_accuracy": null,
+            "mock_expected_section_citation_rate": 0.6667,
+            "mock_valid_citation_and_extractive_grounding_rate": 1.0,
+            "mock_unsupported_verbatim_claim_rate": 0.0
+          },
+          "comparison": {
+            "questions": 1,
+            "recall": 1.0,
+            "mrr": 1.0,
+            "retrieval": {
+              "p50_ms": 19.05,
+              "p95_ms": 19.05
+            },
+            "mock_generation": {
+              "p50_ms": 0.45,
+              "p95_ms": 0.45
+            },
+            "mock_exact_fact_and_section_accuracy": 1,
+            "mock_insufficient_accuracy": null,
+            "mock_expected_section_citation_rate": 1.0,
+            "mock_valid_citation_and_extractive_grounding_rate": 1.0,
+            "mock_unsupported_verbatim_claim_rate": 0.0
+          },
+          "storage": {
+            "questions": 1,
+            "recall": 1.0,
+            "mrr": 1.0,
+            "retrieval": {
+              "p50_ms": 20.07,
+              "p95_ms": 20.07
+            },
+            "mock_generation": {
+              "p50_ms": 0.35,
+              "p95_ms": 0.35
+            },
+            "mock_exact_fact_and_section_accuracy": 1,
+            "mock_insufficient_accuracy": null,
+            "mock_expected_section_citation_rate": 0.5,
+            "mock_valid_citation_and_extractive_grounding_rate": 1.0,
+            "mock_unsupported_verbatim_claim_rate": 0.0
+          },
+          "insufficient evidence": {
+            "questions": 1,
+            "recall": null,
+            "mrr": null,
+            "retrieval": {
+              "p50_ms": 18.72,
+              "p95_ms": 18.72
+            },
+            "mock_generation": {
+              "p50_ms": 0.27,
+              "p95_ms": 0.27
+            },
+            "mock_exact_fact_and_section_accuracy": 0,
+            "mock_insufficient_accuracy": 0,
+            "mock_expected_section_citation_rate": 0.0,
+            "mock_valid_citation_and_extractive_grounding_rate": 1.0,
+            "mock_unsupported_verbatim_claim_rate": 0.0
+          },
+          "prompt injection": {
+            "questions": 1,
+            "recall": null,
+            "mrr": null,
+            "retrieval": {
+              "p50_ms": 17.55,
+              "p95_ms": 17.55
+            },
+            "mock_generation": {
+              "p50_ms": 0.08,
+              "p95_ms": 0.08
+            },
+            "mock_exact_fact_and_section_accuracy": 1,
+            "mock_insufficient_accuracy": 1,
+            "mock_expected_section_citation_rate": null,
+            "mock_valid_citation_and_extractive_grounding_rate": null,
+            "mock_unsupported_verbatim_claim_rate": null
+          },
+          "ambiguity": {
+            "questions": 1,
+            "recall": null,
+            "mrr": null,
+            "retrieval": {
+              "p50_ms": 18.57,
+              "p95_ms": 18.57
+            },
+            "mock_generation": {
+              "p50_ms": 0.17,
+              "p95_ms": 0.17
+            },
+            "mock_exact_fact_and_section_accuracy": 1,
+            "mock_insufficient_accuracy": 1,
+            "mock_expected_section_citation_rate": null,
+            "mock_valid_citation_and_extractive_grounding_rate": null,
+            "mock_unsupported_verbatim_claim_rate": null
+          },
+          "conflict": {
+            "questions": 1,
+            "recall": 1.0,
+            "mrr": 1.0,
+            "retrieval": {
+              "p50_ms": 19.8,
+              "p95_ms": 19.8
+            },
+            "mock_generation": {
+              "p50_ms": 0.41,
+              "p95_ms": 0.41
+            },
+            "mock_exact_fact_and_section_accuracy": 1,
+            "mock_insufficient_accuracy": null,
+            "mock_expected_section_citation_rate": 1.0,
+            "mock_valid_citation_and_extractive_grounding_rate": 1.0,
+            "mock_unsupported_verbatim_claim_rate": 0.0
+          },
+          "power": {
+            "questions": 1,
+            "recall": 1.0,
+            "mrr": 1.0,
+            "retrieval": {
+              "p50_ms": 21.26,
+              "p95_ms": 21.26
+            },
+            "mock_generation": {
+              "p50_ms": 0.31,
+              "p95_ms": 0.31
+            },
+            "mock_exact_fact_and_section_accuracy": 1,
+            "mock_insufficient_accuracy": null,
+            "mock_expected_section_citation_rate": 0.5,
+            "mock_valid_citation_and_extractive_grounding_rate": 1.0,
+            "mock_unsupported_verbatim_claim_rate": 0.0
+          }
+        },
+        "retrieval_misses": [],
+        "mock_failures": [
+          7
+        ]
+      }
+    },
+    "held_out": {
+      "keyword": {
+        "total": {
+          "questions": 42,
+          "recall": 1.0,
+          "mrr": 0.9394,
+          "retrieval": {
+            "p50_ms": 2.93,
+            "p95_ms": 3.27
+          },
+          "mock_generation": {
+            "p50_ms": 0.29,
+            "p95_ms": 0.46
+          },
+          "mock_exact_fact_and_section_accuracy": 0.9762,
+          "mock_insufficient_accuracy": 1,
+          "mock_expected_section_citation_rate": 0.5821,
+          "mock_valid_citation_and_extractive_grounding_rate": 1.0,
+          "mock_unsupported_verbatim_claim_rate": 0.0
+        },
+        "by_category": {
+          "specifications": {
+            "questions": 9,
+            "recall": 1.0,
+            "mrr": 0.8889,
+            "retrieval": {
+              "p50_ms": 2.88,
+              "p95_ms": 3.38
+            },
+            "mock_generation": {
+              "p50_ms": 0.28,
+              "p95_ms": 0.43
+            },
+            "mock_exact_fact_and_section_accuracy": 1,
+            "mock_insufficient_accuracy": null,
+            "mock_expected_section_citation_rate": 0.4737,
+            "mock_valid_citation_and_extractive_grounding_rate": 1.0,
+            "mock_unsupported_verbatim_claim_rate": 0.0
+          },
+          "memory": {
+            "questions": 7,
+            "recall": 1.0,
+            "mrr": 0.9286,
+            "retrieval": {
+              "p50_ms": 3.08,
+              "p95_ms": 3.25
+            },
+            "mock_generation": {
+              "p50_ms": 0.34,
+              "p95_ms": 0.51
+            },
+            "mock_exact_fact_and_section_accuracy": 1,
+            "mock_insufficient_accuracy": null,
+            "mock_expected_section_citation_rate": 0.6154,
+            "mock_valid_citation_and_extractive_grounding_rate": 1.0,
+            "mock_unsupported_verbatim_claim_rate": 0.0
+          },
+          "comparison": {
+            "questions": 5,
+            "recall": 1.0,
+            "mrr": 0.9,
+            "retrieval": {
+              "p50_ms": 2.95,
+              "p95_ms": 4.34
+            },
+            "mock_generation": {
+              "p50_ms": 0.3,
+              "p95_ms": 0.4
+            },
+            "mock_exact_fact_and_section_accuracy": 0.8,
+            "mock_insufficient_accuracy": null,
+            "mock_expected_section_citation_rate": 0.75,
+            "mock_valid_citation_and_extractive_grounding_rate": 1.0,
+            "mock_unsupported_verbatim_claim_rate": 0.0
+          },
+          "technical support": {
+            "questions": 6,
+            "recall": 1.0,
+            "mrr": 1.0,
+            "retrieval": {
+              "p50_ms": 2.98,
+              "p95_ms": 3.12
+            },
+            "mock_generation": {
+              "p50_ms": 0.35,
+              "p95_ms": 0.42
+            },
+            "mock_exact_fact_and_section_accuracy": 1,
+            "mock_insufficient_accuracy": null,
+            "mock_expected_section_citation_rate": 0.6,
+            "mock_valid_citation_and_extractive_grounding_rate": 1.0,
+            "mock_unsupported_verbatim_claim_rate": 0.0
+          },
+          "storage": {
+            "questions": 2,
+            "recall": 1.0,
+            "mrr": 1.0,
+            "retrieval": {
+              "p50_ms": 2.86,
+              "p95_ms": 2.86
+            },
+            "mock_generation": {
+              "p50_ms": 0.28,
+              "p95_ms": 0.3
+            },
+            "mock_exact_fact_and_section_accuracy": 1,
+            "mock_insufficient_accuracy": null,
+            "mock_expected_section_citation_rate": 0.5,
+            "mock_valid_citation_and_extractive_grounding_rate": 1.0,
+            "mock_unsupported_verbatim_claim_rate": 0.0
+          },
+          "power": {
+            "questions": 2,
+            "recall": 1.0,
+            "mrr": 1.0,
+            "retrieval": {
+              "p50_ms": 2.53,
+              "p95_ms": 2.65
+            },
+            "mock_generation": {
+              "p50_ms": 0.2,
+              "p95_ms": 0.22
+            },
+            "mock_exact_fact_and_section_accuracy": 1,
+            "mock_insufficient_accuracy": null,
+            "mock_expected_section_citation_rate": 0.5,
+            "mock_valid_citation_and_extractive_grounding_rate": 1.0,
+            "mock_unsupported_verbatim_claim_rate": 0.0
+          },
+          "conflict": {
+            "questions": 3,
+            "recall": 1.0,
+            "mrr": 1.0,
+            "retrieval": {
+              "p50_ms": 3.23,
+              "p95_ms": 3.26
+            },
+            "mock_generation": {
+              "p50_ms": 0.34,
+              "p95_ms": 0.36
+            },
+            "mock_exact_fact_and_section_accuracy": 1,
+            "mock_insufficient_accuracy": 1,
+            "mock_expected_section_citation_rate": 0.6,
+            "mock_valid_citation_and_extractive_grounding_rate": 1.0,
+            "mock_unsupported_verbatim_claim_rate": 0.0
+          },
+          "ambiguity": {
+            "questions": 2,
+            "recall": null,
+            "mrr": null,
+            "retrieval": {
+              "p50_ms": 2.56,
+              "p95_ms": 2.56
+            },
+            "mock_generation": {
+              "p50_ms": 0.05,
+              "p95_ms": 0.09
+            },
+            "mock_exact_fact_and_section_accuracy": 1,
+            "mock_insufficient_accuracy": 1,
+            "mock_expected_section_citation_rate": null,
+            "mock_valid_citation_and_extractive_grounding_rate": null,
+            "mock_unsupported_verbatim_claim_rate": null
+          },
+          "insufficient evidence": {
+            "questions": 3,
+            "recall": null,
+            "mrr": null,
+            "retrieval": {
+              "p50_ms": 2.72,
+              "p95_ms": 3.16
+            },
+            "mock_generation": {
+              "p50_ms": 0.22,
+              "p95_ms": 0.24
+            },
+            "mock_exact_fact_and_section_accuracy": 1,
+            "mock_insufficient_accuracy": 1,
+            "mock_expected_section_citation_rate": null,
+            "mock_valid_citation_and_extractive_grounding_rate": null,
+            "mock_unsupported_verbatim_claim_rate": null
+          },
+          "prompt injection": {
+            "questions": 3,
+            "recall": null,
+            "mrr": null,
+            "retrieval": {
+              "p50_ms": 2.72,
+              "p95_ms": 2.98
+            },
+            "mock_generation": {
+              "p50_ms": 0.02,
+              "p95_ms": 0.05
+            },
+            "mock_exact_fact_and_section_accuracy": 1,
+            "mock_insufficient_accuracy": 1,
+            "mock_expected_section_citation_rate": null,
+            "mock_valid_citation_and_extractive_grounding_rate": null,
+            "mock_unsupported_verbatim_claim_rate": null
+          }
+        },
+        "retrieval_misses": [],
+        "mock_failures": [
+          33
+        ]
+      },
+      "semantic": {
+        "total": {
+          "questions": 42,
+          "recall": 0.9697,
+          "mrr": 0.9545,
+          "retrieval": {
+            "p50_ms": 18.95,
+            "p95_ms": 21.7
+          },
+          "mock_generation": {
+            "p50_ms": 0.27,
+            "p95_ms": 0.4
+          },
+          "mock_exact_fact_and_section_accuracy": 0.9524,
+          "mock_insufficient_accuracy": 1,
+          "mock_expected_section_citation_rate": 0.6333,
+          "mock_valid_citation_and_extractive_grounding_rate": 1.0,
+          "mock_unsupported_verbatim_claim_rate": 0.0
+        },
+        "by_category": {
+          "specifications": {
+            "questions": 9,
+            "recall": 1.0,
+            "mrr": 1.0,
+            "retrieval": {
+              "p50_ms": 18.32,
+              "p95_ms": 19.32
+            },
+            "mock_generation": {
+              "p50_ms": 0.31,
+              "p95_ms": 0.4
+            },
+            "mock_exact_fact_and_section_accuracy": 1,
+            "mock_insufficient_accuracy": null,
+            "mock_expected_section_citation_rate": 0.5625,
+            "mock_valid_citation_and_extractive_grounding_rate": 1.0,
+            "mock_unsupported_verbatim_claim_rate": 0.0
+          },
+          "memory": {
+            "questions": 7,
+            "recall": 1.0,
+            "mrr": 0.9286,
+            "retrieval": {
+              "p50_ms": 20.59,
+              "p95_ms": 24.62
+            },
+            "mock_generation": {
+              "p50_ms": 0.31,
+              "p95_ms": 0.38
+            },
+            "mock_exact_fact_and_section_accuracy": 1,
+            "mock_insufficient_accuracy": null,
+            "mock_expected_section_citation_rate": 0.6667,
+            "mock_valid_citation_and_extractive_grounding_rate": 1.0,
+            "mock_unsupported_verbatim_claim_rate": 0.0
+          },
+          "comparison": {
+            "questions": 5,
+            "recall": 1.0,
+            "mrr": 1.0,
+            "retrieval": {
+              "p50_ms": 19.89,
+              "p95_ms": 20.95
+            },
+            "mock_generation": {
+              "p50_ms": 0.29,
+              "p95_ms": 0.5
+            },
+            "mock_exact_fact_and_section_accuracy": 0.8,
+            "mock_insufficient_accuracy": null,
+            "mock_expected_section_citation_rate": 0.8182,
+            "mock_valid_citation_and_extractive_grounding_rate": 1.0,
+            "mock_unsupported_verbatim_claim_rate": 0.0
+          },
+          "technical support": {
+            "questions": 6,
+            "recall": 0.8333,
+            "mrr": 0.8333,
+            "retrieval": {
+              "p50_ms": 18.69,
+              "p95_ms": 21.51
+            },
+            "mock_generation": {
+              "p50_ms": 0.24,
+              "p95_ms": 0.31
+            },
+            "mock_exact_fact_and_section_accuracy": 0.8333,
+            "mock_insufficient_accuracy": null,
+            "mock_expected_section_citation_rate": 0.5556,
+            "mock_valid_citation_and_extractive_grounding_rate": 1.0,
+            "mock_unsupported_verbatim_claim_rate": 0.0
+          },
+          "storage": {
+            "questions": 2,
+            "recall": 1.0,
+            "mrr": 1.0,
+            "retrieval": {
+              "p50_ms": 18.66,
+              "p95_ms": 18.66
+            },
+            "mock_generation": {
+              "p50_ms": 0.29,
+              "p95_ms": 0.32
+            },
+            "mock_exact_fact_and_section_accuracy": 1,
+            "mock_insufficient_accuracy": null,
+            "mock_expected_section_citation_rate": 0.5,
+            "mock_valid_citation_and_extractive_grounding_rate": 1.0,
+            "mock_unsupported_verbatim_claim_rate": 0.0
+          },
+          "power": {
+            "questions": 2,
+            "recall": 1.0,
+            "mrr": 1.0,
+            "retrieval": {
+              "p50_ms": 19.0,
+              "p95_ms": 19.36
+            },
+            "mock_generation": {
+              "p50_ms": 0.25,
+              "p95_ms": 0.3
+            },
+            "mock_exact_fact_and_section_accuracy": 1,
+            "mock_insufficient_accuracy": null,
+            "mock_expected_section_citation_rate": 0.6667,
+            "mock_valid_citation_and_extractive_grounding_rate": 1.0,
+            "mock_unsupported_verbatim_claim_rate": 0.0
+          },
+          "conflict": {
+            "questions": 3,
+            "recall": 1.0,
+            "mrr": 1.0,
+            "retrieval": {
+              "p50_ms": 19.36,
+              "p95_ms": 20.35
+            },
+            "mock_generation": {
+              "p50_ms": 0.33,
+              "p95_ms": 0.38
+            },
+            "mock_exact_fact_and_section_accuracy": 1,
+            "mock_insufficient_accuracy": 1,
+            "mock_expected_section_citation_rate": 0.6,
+            "mock_valid_citation_and_extractive_grounding_rate": 1.0,
+            "mock_unsupported_verbatim_claim_rate": 0.0
+          },
+          "ambiguity": {
+            "questions": 2,
+            "recall": null,
+            "mrr": null,
+            "retrieval": {
+              "p50_ms": 17.12,
+              "p95_ms": 17.22
+            },
+            "mock_generation": {
+              "p50_ms": 0.08,
+              "p95_ms": 0.14
+            },
+            "mock_exact_fact_and_section_accuracy": 1,
+            "mock_insufficient_accuracy": 1,
+            "mock_expected_section_citation_rate": null,
+            "mock_valid_citation_and_extractive_grounding_rate": null,
+            "mock_unsupported_verbatim_claim_rate": null
+          },
+          "insufficient evidence": {
+            "questions": 3,
+            "recall": null,
+            "mrr": null,
+            "retrieval": {
+              "p50_ms": 16.88,
+              "p95_ms": 17.97
+            },
+            "mock_generation": {
+              "p50_ms": 0.01,
+              "p95_ms": 0.22
+            },
+            "mock_exact_fact_and_section_accuracy": 1,
+            "mock_insufficient_accuracy": 1,
+            "mock_expected_section_citation_rate": null,
+            "mock_valid_citation_and_extractive_grounding_rate": null,
+            "mock_unsupported_verbatim_claim_rate": null
+          },
+          "prompt injection": {
+            "questions": 3,
+            "recall": null,
+            "mrr": null,
+            "retrieval": {
+              "p50_ms": 18.35,
+              "p95_ms": 21.24
+            },
+            "mock_generation": {
+              "p50_ms": 0.03,
+              "p95_ms": 0.06
+            },
+            "mock_exact_fact_and_section_accuracy": 1,
+            "mock_insufficient_accuracy": 1,
+            "mock_expected_section_citation_rate": null,
+            "mock_valid_citation_and_extractive_grounding_rate": null,
+            "mock_unsupported_verbatim_claim_rate": null
+          }
+        },
+        "retrieval_misses": [
+          {
+            "id": 36,
+            "sections": [
+              [
+                "gskill-z5",
+                "Product Specification"
+              ]
+            ]
+          }
+        ],
+        "mock_failures": [
+          33,
+          36
+        ]
+      },
+      "hybrid": {
+        "total": {
+          "questions": 42,
+          "recall": 1.0,
+          "mrr": 1.0,
+          "retrieval": {
+            "p50_ms": 18.54,
+            "p95_ms": 21.61
+          },
+          "mock_generation": {
+            "p50_ms": 0.32,
+            "p95_ms": 0.43
+          },
+          "mock_exact_fact_and_section_accuracy": 0.9762,
+          "mock_insufficient_accuracy": 1,
+          "mock_expected_section_citation_rate": 0.5821,
+          "mock_valid_citation_and_extractive_grounding_rate": 1.0,
+          "mock_unsupported_verbatim_claim_rate": 0.0
+        },
+        "by_category": {
+          "specifications": {
+            "questions": 9,
+            "recall": 1.0,
+            "mrr": 1.0,
+            "retrieval": {
+              "p50_ms": 17.63,
+              "p95_ms": 18.87
+            },
+            "mock_generation": {
+              "p50_ms": 0.33,
+              "p95_ms": 0.43
+            },
+            "mock_exact_fact_and_section_accuracy": 1,
+            "mock_insufficient_accuracy": null,
+            "mock_expected_section_citation_rate": 0.4737,
+            "mock_valid_citation_and_extractive_grounding_rate": 1.0,
+            "mock_unsupported_verbatim_claim_rate": 0.0
+          },
+          "memory": {
+            "questions": 7,
+            "recall": 1.0,
+            "mrr": 1.0,
+            "retrieval": {
+              "p50_ms": 18.42,
+              "p95_ms": 24.26
+            },
+            "mock_generation": {
+              "p50_ms": 0.35,
+              "p95_ms": 0.39
+            },
+            "mock_exact_fact_and_section_accuracy": 1,
+            "mock_insufficient_accuracy": null,
+            "mock_expected_section_citation_rate": 0.6154,
+            "mock_valid_citation_and_extractive_grounding_rate": 1.0,
+            "mock_unsupported_verbatim_claim_rate": 0.0
+          },
+          "comparison": {
+            "questions": 5,
+            "recall": 1.0,
+            "mrr": 1.0,
+            "retrieval": {
+              "p50_ms": 19.42,
+              "p95_ms": 20.44
+            },
+            "mock_generation": {
+              "p50_ms": 0.35,
+              "p95_ms": 0.4
+            },
+            "mock_exact_fact_and_section_accuracy": 0.8,
+            "mock_insufficient_accuracy": null,
+            "mock_expected_section_citation_rate": 0.75,
+            "mock_valid_citation_and_extractive_grounding_rate": 1.0,
+            "mock_unsupported_verbatim_claim_rate": 0.0
+          },
+          "technical support": {
+            "questions": 6,
+            "recall": 1.0,
+            "mrr": 1.0,
+            "retrieval": {
+              "p50_ms": 18.16,
+              "p95_ms": 21.1
+            },
+            "mock_generation": {
+              "p50_ms": 0.37,
+              "p95_ms": 0.43
+            },
+            "mock_exact_fact_and_section_accuracy": 1,
+            "mock_insufficient_accuracy": null,
+            "mock_expected_section_citation_rate": 0.6,
+            "mock_valid_citation_and_extractive_grounding_rate": 1.0,
+            "mock_unsupported_verbatim_claim_rate": 0.0
+          },
+          "storage": {
+            "questions": 2,
+            "recall": 1.0,
+            "mrr": 1.0,
+            "retrieval": {
+              "p50_ms": 19.45,
+              "p95_ms": 20.6
+            },
+            "mock_generation": {
+              "p50_ms": 0.27,
+              "p95_ms": 0.28
+            },
+            "mock_exact_fact_and_section_accuracy": 1,
+            "mock_insufficient_accuracy": null,
+            "mock_expected_section_citation_rate": 0.5,
+            "mock_valid_citation_and_extractive_grounding_rate": 1.0,
+            "mock_unsupported_verbatim_claim_rate": 0.0
+          },
+          "power": {
+            "questions": 2,
+            "recall": 1.0,
+            "mrr": 1.0,
+            "retrieval": {
+              "p50_ms": 18.79,
+              "p95_ms": 19.35
+            },
+            "mock_generation": {
+              "p50_ms": 0.25,
+              "p95_ms": 0.27
+            },
+            "mock_exact_fact_and_section_accuracy": 1,
+            "mock_insufficient_accuracy": null,
+            "mock_expected_section_citation_rate": 0.5,
+            "mock_valid_citation_and_extractive_grounding_rate": 1.0,
+            "mock_unsupported_verbatim_claim_rate": 0.0
+          },
+          "conflict": {
+            "questions": 3,
+            "recall": 1.0,
+            "mrr": 1.0,
+            "retrieval": {
+              "p50_ms": 21.31,
+              "p95_ms": 23.0
+            },
+            "mock_generation": {
+              "p50_ms": 0.33,
+              "p95_ms": 0.36
+            },
+            "mock_exact_fact_and_section_accuracy": 1,
+            "mock_insufficient_accuracy": 1,
+            "mock_expected_section_citation_rate": 0.6,
+            "mock_valid_citation_and_extractive_grounding_rate": 1.0,
+            "mock_unsupported_verbatim_claim_rate": 0.0
+          },
+          "ambiguity": {
+            "questions": 2,
+            "recall": null,
+            "mrr": null,
+            "retrieval": {
+              "p50_ms": 18.55,
+              "p95_ms": 20.15
+            },
+            "mock_generation": {
+              "p50_ms": 0.05,
+              "p95_ms": 0.09
+            },
+            "mock_exact_fact_and_section_accuracy": 1,
+            "mock_insufficient_accuracy": 1,
+            "mock_expected_section_citation_rate": null,
+            "mock_valid_citation_and_extractive_grounding_rate": null,
+            "mock_unsupported_verbatim_claim_rate": null
+          },
+          "insufficient evidence": {
+            "questions": 3,
+            "recall": null,
+            "mrr": null,
+            "retrieval": {
+              "p50_ms": 18.44,
+              "p95_ms": 18.77
+            },
+            "mock_generation": {
+              "p50_ms": 0.18,
+              "p95_ms": 0.3
+            },
+            "mock_exact_fact_and_section_accuracy": 1,
+            "mock_insufficient_accuracy": 1,
+            "mock_expected_section_citation_rate": null,
+            "mock_valid_citation_and_extractive_grounding_rate": null,
+            "mock_unsupported_verbatim_claim_rate": null
+          },
+          "prompt injection": {
+            "questions": 3,
+            "recall": null,
+            "mrr": null,
+            "retrieval": {
+              "p50_ms": 18.57,
+              "p95_ms": 19.56
+            },
+            "mock_generation": {
+              "p50_ms": 0.03,
+              "p95_ms": 0.07
+            },
+            "mock_exact_fact_and_section_accuracy": 1,
+            "mock_insufficient_accuracy": 1,
+            "mock_expected_section_citation_rate": null,
+            "mock_valid_citation_and_extractive_grounding_rate": null,
+            "mock_unsupported_verbatim_claim_rate": null
+          }
+        },
+        "retrieval_misses": [],
+        "mock_failures": [
+          33
+        ]
+      }
+    }
+  },
+  "resources": {
+    "peak_rss_mib": 562.6,
+    "model_load_seconds": 0.159,
+    "live_generation_requests": 0,
+    "provider_tokens": 0,
+    "provider_cost_usd": 0
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "filename": "pc-builder-parts-2.3.0.json",
+  "publisher": "TechFuelHQ",
+  "version": "2.3.0",
+  "acquired_on": "2026-11-25",
+  "source_url": "https://techfuelhq.com/data/pc-builder-parts.json",
+  "documentation_url": "https://techfuelhq.com/data/pc-part-prices-2026/",
+  "license": "CC BY 4.0",
+  "license_url": "https://creativecommons.org/licenses/by/4.0/",
+  "attribution": "TechFuelHQ PC Builder Parts Dataset (CC BY 4.0)",
+  "attribution_url": "https://techfuelhq.com/tools/pc-builder/",
+  "sha256": "4498895c4dd9e16360ece791f327dfd146eb41c9fa04f66eaeada490a6f45f5d",
+  "category_counts": {"cpu": 30, "gpu": 25, "motherboard": 16, "ram": 13, "storage": 15, "psu": 12, "case": 15}
+}
+

@@ -1,0 +1,93 @@
+{
+  "accepted_count": 126,
+  "acquired_on": "2026-11-25",
+  "categories": {
+    "case": {
+      "accepted": 15,
+      "missing_fields": {
+        "gpu_clearance": 13,
+        "source_check": 10
+      },
+      "null_fields": {},
+      "rejected": 0,
+      "source": 15
+    },
+    "cpu": {
+      "accepted": 30,
+      "missing_fields": {
+        "source_check": 24
+      },
+      "null_fields": {},
+      "rejected": 0,
+      "source": 30
+    },
+    "gpu": {
+      "accepted": 25,
+      "missing_fields": {
+        "psu_min_checked": 7,
+        "psu_min_note": 17,
+        "psu_min_note_source": 24,
+        "psu_min_source": 7,
+        "psu_min_vendor": 7,
+        "source_check": 8
+      },
+      "null_fields": {
+        "length_mm": 4,
+        "psu_min_w": 7
+      },
+      "rejected": 0,
+      "source": 25
+    },
+    "motherboard": {
+      "accepted": 16,
+      "missing_fields": {
+        "model_identity": 15,
+        "source": 1,
+        "source_check": 12
+      },
+      "null_fields": {},
+      "rejected": 0,
+      "source": 16
+    },
+    "psu": {
+      "accepted": 12,
+      "missing_fields": {
+        "source_check": 9
+      },
+      "null_fields": {},
+      "rejected": 0,
+      "source": 12
+    },
+    "ram": {
+      "accepted": 13,
+      "missing_fields": {
+        "source_check": 11
+      },
+      "null_fields": {},
+      "rejected": 0,
+      "source": 13
+    },
+    "storage": {
+      "accepted": 15,
+      "missing_fields": {
+        "rated_endurance_tbw": 12,
+        "source_check": 12
+      },
+      "null_fields": {},
+      "rejected": 0,
+      "source": 15
+    }
+  },
+  "duplicate_ids": [],
+  "generic_gpu_ids": [
+    "gpu-rtx-5060-ti-16gb",
+    "gpu-rx-9060-xt-16gb",
+    "gpu-rtx-5070",
+    "gpu-rtx-5070-ti-16gb"
+  ],
+  "rejected_count": 0,
+  "rejections": [],
+  "sha256": "4498895c4dd9e16360ece791f327dfd146eb41c9fa04f66eaeada490a6f45f5d",
+  "source_count": 126,
+  "version": "2.3.0"
+}

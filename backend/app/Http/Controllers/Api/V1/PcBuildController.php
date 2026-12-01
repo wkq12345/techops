@@ -53,7 +53,11 @@ class PcBuildController extends Controller
 
     public function accept(PcBuild $pcBuild): JsonResponse
     {
-        return response()->json(['data' => $this->builds->accept($pcBuild), 'message' => 'Build accepted after compatibility validation.']);
+        $message = config('hardware-compatibility.enabled')
+            ? 'Build accepted. Review the compatibility check for any unresolved requirements.'
+            : 'Build accepted after compatibility validation.';
+
+        return response()->json(['data' => $this->builds->accept($pcBuild), 'message' => $message]);
     }
 
     public function convert(Request $request, PcBuild $pcBuild): JsonResponse
