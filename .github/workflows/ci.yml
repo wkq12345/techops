@@ -73,7 +73,6 @@ jobs:
       - name: Run Laravel tests
         run: php artisan test
 
-
   docker-build:
     name: Build Docker Images
     runs-on: ubuntu-latest
@@ -90,6 +89,7 @@ jobs:
         uses: docker/build-push-action@v6
         with:
           context: ./backend
+          file: ./backend/Dockerfile.production
           push: false
           tags: techops-backend:ci
 
@@ -99,7 +99,8 @@ jobs:
           context: ./frontend
           push: false
           build-args: |
-            VITE_API_URL=http://localhost:8000
+            VITE_API_URL=
+            NGINX_CONFIG=nginx.production.conf
           tags: techops-frontend:ci
         
       - name: Validate EC2 Compose configuration
@@ -168,4 +169,15 @@ jobs:
             NGINX_CONFIG=nginx.production.conf
           tags: ${{ steps.ecr.outputs.registry }}/techops-frontend:${{ github.sha }}
 
+    deploy-production:
+      name: Deploy production
+      needs: publish-ecr
+
+      if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+
+      permissions:
+        id-token: write
+        contents: read
+
+      uses: ./.github/workflows/deploy-ec2.yml
 
