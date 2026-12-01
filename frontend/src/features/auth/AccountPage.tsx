@@ -25,7 +25,7 @@ export function AccountPage() {
   const mutation = useMutation({ mutationFn: changePassword, onSuccess: () => { reset(); setEditing(false) } })
   const dismiss = () => { if (!mutation.isPending) { setEditing(false); reset(); mutation.reset() } }
   return <main className="dashboard">
-    <PageHeader title="My account" section="Account" description="Your staff identity and sign-in security." />
+    <PageHeader title="My account" description="Your staff identity and sign-in security." />
     <div className="account-workspace">
       <section className="account-panel" aria-label="Staff profile">
         <header className="account-panel-heading"><UserRound aria-hidden="true" /><div><h2>Staff profile</h2><p>Your identity and assigned access.</p></div></header>

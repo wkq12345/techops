@@ -1,14 +1,14 @@
 import { useIsMutating, useQuery, useQueryClient } from '@tanstack/react-query'
-import { ChevronLeft, ChevronRight, LoaderCircle, Search, RefreshCw, Plus, History } from 'lucide-react'
+import { LoaderCircle, Search, RefreshCw, Plus, History, Eye, BookOpen } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import { useParams, useSearchParams } from 'react-router-dom'
+import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { Button, ButtonLink } from '../../components/ui/Button'
 import { RowActionButton } from '../../components/ui/RowActionButton'
+import { TablePagination } from '../../components/ui/TablePagination'
 import { PageHeader } from '../../components/ui/PageHeader'
 import { StatusBadge } from '../../components/ui/StatusBadge'
 import { DataTable, type TableColumn, type TableSort } from '../../components/ui/DataTable'
 import { Modal } from '../../components/ui/Modal'
-import { navigationSection } from '../../components/layout/navigation-config'
 import { apiClient } from '../../services/api-client'
 import { useCurrentUser } from '../auth/use-current-user'
 import { GenericRecordForm } from './GenericRecordForm'
@@ -27,9 +27,14 @@ import { useCatalog } from './workflow-utils'
 import { editableFields } from './resource-forms'
 import { stockStatus } from './inventory-utils'
 import { ReplenishmentDraftForm } from './ReplenishmentDraftForm'
+import type { BuildDraft, BuildSaleCandidate } from './PcBuildAgent'
+import type { ProductOption } from './CategoryProductPicker'
+import type { ComponentSelection } from '../assistant/assistant-categories'
+import { useAiAssist } from '../assistant/AiAssistProvider'
+import { ProductDetails } from './ProductDetails'
 
-interface PageResponse { data: Array<Record<string, unknown>>; next_page_url?: string | null; current_page?: number; last_page?: number; total?: number }
-type Mode = 'create' | 'edit' | 'delete' | 'adjust' | 'transfer' | 'restock' | 'manage' | null
+interface PageResponse { data: Array<Record<string, unknown>>; current_page?: number; last_page?: number; total?: number }
+type Mode = 'create' | 'edit' | 'delete' | 'adjust' | 'transfer' | 'restock' | 'manage' | 'product-details' | null
 const searchable = new Set(['users', 'brands', 'categories', 'customers', 'suppliers', 'products', 'warehouses', 'warehouse-bins', 'invoices', 'goods-receipts', 'warranties', 'sales-orders', 'purchase-orders'])
 const managed = new Set(['sales-orders', 'repairs', 'purchase-orders', 'pc-builds', 'invoices'])
 const generated = new Set(['serialized-units', 'stock-movements', 'invoices', 'goods-receipts', 'audit-logs'])
@@ -65,7 +70,16 @@ function ResourceWorkspace({ resource }: { resource: string }) {
   const queryClient = useQueryClient()
   const isSaving = useIsMutating() > 0
   const [search, setSearch] = useState('')
+  const assistant = useAiAssist()
+  const [checkedParts, setCheckedParts] = useState<ComponentSelection[]>()
+  const [buildDraft, setBuildDraft] = useState<BuildDraft>()
+  const [productDraft, setProductDraft] = useState<{ product: ProductOption; category: string }>()
+  const [handoffError, setHandoffError] = useState('')
+  const [saleDraft, setSaleDraft] = useState<BuildSaleCandidate>()
+  const location = useLocation()
+  const navigate = useNavigate()
   const [page, setPage] = useState(1)
+  const [pageSize, setPageSize] = useState(25)
   const [sort, setSort] = useState<TableSort>({ key: 'id', direction: 'desc' })
   const [mode, setMode] = useState<Mode>(null)
   const [selected, setSelected] = useState<Record<string, unknown> | null>(null)
@@ -75,18 +89,59 @@ function ResourceWorkspace({ resource }: { resource: string }) {
   const warehouses = useCatalog('warehouses', resource === 'warehouse-bins')
   const [searchParams, setSearchParams] = useSearchParams()
   const requestedRecord = searchParams.get('record')
-  const can = (permission: string) => Boolean(user?.permissions?.includes(permission) || user?.roles?.includes('super-admin'))
+  const can = (permission: string) => Boolean(user?.permissions?.includes(permission) || user?.roles?.some(role => ['admin', 'super-admin'].includes(role)))
   const isAdministrator = Boolean(user?.roles?.some(role => ['admin', 'super-admin'].includes(role)))
+  const canPlanBuild = import.meta.env.VITE_PC_BUILD_AGENT === 'true' && can('sales.create') && can('products.view') && can('inventory.view')
+  const canAskAboutRepair = import.meta.env.VITE_TECHNICAL_ASSISTANT === 'true' && can('products.view') && can('repairs.view')
+
+  const canDraft = (resource === 'sales-orders' || resource === 'pc-builds') ? can('sales.create')
+    : resource === 'purchase-orders' && can('purchases.create')
+  const canApplyCheckedParts = assistant?.allowed.includes('compatibility')
+  const handoff = location.state
+  useEffect(() => {
+    if (!canDraft || !handoff) return
+    if (resource === 'sales-orders' && canPlanBuild && handoff.buildSaleDraft) {
+      setSaleDraft(handoff.buildSaleDraft)
+      setMode('create')
+    } else if (resource === 'pc-builds' && canPlanBuild && handoff.aiBuild) {
+      setBuildDraft(handoff.aiBuild)
+      setMode('create')
+    } else if (resource === 'pc-builds' && canApplyCheckedParts && handoff.aiComponents) {
+      setCheckedParts(handoff.aiComponents)
+      setMode('create')
+    } else if (handoff.aiProduct && can('products.view')) {
+      const { id, category } = handoff.aiProduct
+      const controller = new AbortController()
+      void apiClient.get<{ data: ProductOption }>(`/api/v1/products/${id}`, { signal: controller.signal }).then(({ data }) => {
+        if (data.data.status !== 'active' || (resource === 'purchase-orders' && data.data.tracking_type === 'none')) throw new Error('Ineligible product')
+        setProductDraft({ product: data.data, category })
+        setMode('create')
+      }).catch(() => {
+        if (!controller.signal.aborted) setHandoffError('This product could not be added to the draft. Open a new form or select another product.')
+      }).finally(() => {
+        if (!controller.signal.aborted) navigate(location.pathname + location.search, { replace: true, state: null })
+      })
+      return () => controller.abort()
+    }
+    navigate(location.pathname + location.search, { replace: true, state: null })
+  // Re-run only when the one-shot route handoff or its authorization changes.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [canDraft, canPlanBuild, canApplyCheckedParts, handoff, location.pathname, location.search, navigate, resource, user])
 
   const query = useQuery({
-    queryKey: ['resource', config?.endpoint, search, page, sort.key, sort.direction, resource === 'warehouse-bins' ? warehouseFilter : 'all'],
+    queryKey: ['resource', config?.endpoint, search, page, pageSize, sort.key, sort.direction, resource === 'warehouse-bins' ? warehouseFilter : 'all'],
     enabled: Boolean(config && config.path !== 'reports'),
     queryFn: async () => (await apiClient.get<PageResponse>(`/api/v1/${config.endpoint}`, {
-      params: { warehouse_id: resource === 'warehouse-bins' && warehouseFilter !== 'all' ? Number(warehouseFilter) : undefined, search: searchable.has(resource) && search || undefined, page, per_page: 30, sort_by: sort.key, sort_direction: sort.direction },
+      params: { warehouse_id: resource === 'warehouse-bins' && warehouseFilter !== 'all' ? Number(warehouseFilter) : undefined, search: searchable.has(resource) && search || undefined, page, per_page: pageSize, sort_by: sort.key, sort_direction: sort.direction },
     })).data,
   })
-  const record = useQuery({ queryKey: ['resource-link', resource, requestedRecord], enabled: Boolean(requestedRecord && managed.has(resource) && config), queryFn: async () => (await apiClient.get<{ data: Record<string, unknown> }>(`/api/v1/${config.endpoint}/${requestedRecord}`)).data.data })
-  useEffect(() => { if (record.data && requestedRecord) { setSelected(record.data); setMode(resource === 'pc-builds' && editablePcBuild(record.data) ? 'edit' : 'manage') } }, [record.data, requestedRecord, resource])
+  const lastPage = query.data?.last_page
+  useEffect(() => {
+    if (lastPage != null && page > lastPage) setPage(lastPage)
+  }, [lastPage, page])
+
+  const record = useQuery({ queryKey: ['resource-link', resource, requestedRecord], enabled: Boolean(requestedRecord && (managed.has(resource) || (resource === 'products' && can('products.view'))) && config), queryFn: async () => (await apiClient.get<{ data: Record<string, unknown> }>(`/api/v1/${config.endpoint}/${requestedRecord}`)).data.data })
+  useEffect(() => { if (record.data && requestedRecord) { setSelected(record.data); setMode(resource === 'products' ? 'product-details' : resource === 'pc-builds' && editablePcBuild(record.data) ? 'edit' : 'manage') } }, [record.data, requestedRecord, resource])
 
   if (!config) return <main className="dashboard"><div className="empty-state"><h1>Module not found</h1></div></main>
   if (config.path === 'reports') return <ReportPage />
@@ -104,7 +159,7 @@ function ResourceWorkspace({ resource }: { resource: string }) {
     if (resource === 'purchase-orders') return status === 'pending_approval' ? can('purchases.approve') : ['approved', 'ordered', 'partially_received'].includes(status) && can('purchases.create')
     return false
   }
-  const close = () => { setMode(null); setSelected(null); if (requestedRecord) setSearchParams({}, { replace: true }) }
+  const close = () => { setMode(null); setSelected(null); setSaleDraft(undefined); setBuildDraft(undefined); setCheckedParts(undefined); setProductDraft(undefined); if (requestedRecord) setSearchParams({}, { replace: true }) }
   const dismiss = () => { if (!isSaving) close() }
   const saved = () => { close(); setSearch(''); setPage(1); void queryClient.invalidateQueries({ queryKey: ['dashboard'] }); void queryClient.invalidateQueries({ queryKey: ['reports'] }); void queryClient.invalidateQueries({ queryKey: ['catalog'] }) }
   const openEdit = (row: Record<string, unknown>) => { setSelected(row); setMode('edit') }
@@ -148,13 +203,16 @@ function ResourceWorkspace({ resource }: { resource: string }) {
   }
   const canEdit = resource === 'users' ? isAdministrator : resource === 'pc-builds' ? can('sales.create') : Boolean(editableFields[resource] && can('products.update'))
   const canDelete = Boolean(config.deletable && isAdministrator)
-  const hasRowActions = resource === 'invoices' ? rows.some(canManageRow) : canEdit || canDelete || rows.some(canManageRow)
+  const canViewProduct = resource === 'products' && can('products.view')
+  const hasRowActions = canViewProduct || (resource === 'repairs' && canAskAboutRepair) || (resource === 'invoices' ? rows.some(canManageRow) : canEdit || canDelete || rows.some(canManageRow))
   const buildLocked = 'Only unlinked draft builds with no reserved components can be edited or deleted.'
   function rowActions(row: Record<string, unknown>) {
     const locked = (resource === 'pc-builds' && !editablePcBuild(row)) || (resource === 'warehouse-bins' && Boolean(row.is_unassigned))
     const ownAccount = resource === 'users' && row.id === user?.id
     const deleteAllowed = canDelete && !(resource === 'sales-orders' && row.status === 'completed')
     return <>
+      {canViewProduct && <Button size="icon" aria-label="View product details" title="View product details" onClick={() => { setSelected(row); setMode('product-details') }}><Eye aria-hidden="true" /></Button>}
+      {resource === 'repairs' && canAskAboutRepair && <Button size="icon" aria-label="Ask about repair hardware" title="Ask about repair hardware" onClick={() => assistant?.show('repair', { label: String(row.number ?? 'Selected repair'), record: { type: 'repair', id: Number(row.id) } })}><BookOpen aria-hidden="true" /></Button>}
       {resource === 'invoices' && canManageRow(row) && <RowActionButton action="print" title="View / print invoice" onClick={() => openManage(row)} />}
       {resource === 'pc-builds' && canEdit && editablePcBuild(row) && <RowActionButton action="edit" title="Edit draft" onClick={() => openEdit(row)} />}
       {resource === 'pc-builds' && canEdit && <RowActionButton action="manage" title="Manage build workflow" onClick={() => openManage(row)} />}
@@ -162,7 +220,8 @@ function ResourceWorkspace({ resource }: { resource: string }) {
       {deleteAllowed && <RowActionButton action="delete" disabled={locked || ownAccount} title={ownAccount ? 'You cannot delete your own account' : locked ? resource === 'warehouse-bins' ? 'System Unassigned location is protected' : buildLocked : 'Delete'} onClick={() => { setSelected(row); setMode('delete') }} />}
     </>
   }
-  const modalTitle = mode === 'adjust' ? 'Adjust stock' : mode === 'transfer' ? 'Transfer stock'
+  const modalTitle = mode === 'product-details' ? 'Product details'
+    : mode === 'create' && saleDraft ? 'Review AI sales draft' : mode === 'adjust' ? 'Adjust stock' : mode === 'transfer' ? 'Transfer stock'
     : mode === 'restock' ? 'Create replenishment draft'
     : mode === 'delete' ? `Delete ${recordName}`
     : mode === 'manage' ? `${resource === 'invoices' ? 'Invoice' : `Edit ${recordName}`}${selected?.number ? ` · ${selected.number}` : ''}`
@@ -170,23 +229,29 @@ function ResourceWorkspace({ resource }: { resource: string }) {
         : createTitles[resource] || `Create ${recordName}`
 
   return <main className="dashboard">
-    <PageHeader title={config.title} description={config.description} section={navigationSection(`/modules/${resource}`)} actions={<>
+    <PageHeader title={config.title} description={config.description} actions={<>
+      {resource === 'pc-builds' && canPlanBuild && <Button onClick={() => assistant?.show('build')}>AI build assistant</Button>}
+      {resource === 'sales-orders' && canPlanBuild && <Button onClick={() => assistant?.show('sales')}>AI-assisted sale</Button>}
+      {resource === 'pc-builds' && import.meta.env.VITE_HARDWARE_COMPATIBILITY === 'true' && can('sales.create') && can('products.view') && <Button onClick={() => assistant?.show('compatibility')}>Validate configuration</Button>}
+      {resource === 'products' && import.meta.env.VITE_HARDWARE_SEARCH === 'true' && can('products.view') && <Button onClick={() => assistant?.show('search', { label: 'Products', filters: { status: statusFilter === 'all' ? undefined : statusFilter, product_type: typeFilter === 'all' ? undefined : typeFilter } })}><Search />Hardware search</Button>}
       {resource === 'inventory' && <ButtonLink to="/modules/stock-movements"><History />Movement history</ButtonLink>}
       {resource === 'inventory' && can('purchases.create') && <Button onClick={() => setMode('restock')}>Restock suggestions</Button>}
       {resource === 'inventory' && can('inventory.transfer') && <Button onClick={() => setMode('transfer')}>Transfer stock</Button>}
       {resource === 'inventory' && can('inventory.adjust') && <Button variant="primary" onClick={() => setMode('adjust')}>Adjust stock</Button>}
-      {canCreate && <Button variant="primary" onClick={() => setMode('create')}><Plus />New {config.recordName ?? (resource === 'products' ? 'product' : resource === 'sales-orders' ? 'sales order' : resource === 'purchase-orders' ? 'purchase order' : resource === 'repairs' ? 'repair' : resource === 'pc-builds' ? 'build' : resource === 'returns' ? 'return' : 'record')}</Button>}
+      {canCreate && <Button variant="primary" onClick={() => { setSaleDraft(undefined); setMode('create') }}><Plus />New {config.recordName ?? (resource === 'products' ? 'product' : resource === 'sales-orders' ? 'sales order' : resource === 'purchase-orders' ? 'purchase order' : resource === 'repairs' ? 'repair' : resource === 'pc-builds' ? 'build' : resource === 'returns' ? 'return' : 'record')}</Button>}
     </>} />
+    {handoffError && <div className="alert alert-error" role="alert">{handoffError}</div>}
     {record.isError && <div className="alert alert-error" role="alert">Unable to open the selected record. <Button size="small" onClick={() => void record.refetch()}>Retry</Button></div>}
-    {mode && <Modal key={`${resource}:${mode}:${selected?.id ?? 'new'}`} title={modalTitle} size={['sales-orders', 'purchase-orders', 'pc-builds', 'inventory'].includes(resource) ? 'wide' : 'default'} busy={isSaving} onClose={dismiss}>
+    {mode && <Modal key={`${resource}:${mode}:${selected?.id ?? 'new'}`} title={modalTitle} size={['sales-orders', 'purchase-orders', 'pc-builds', 'inventory'].includes(resource) ? 'wide' : 'default'} busy={isSaving} focusHeading={Boolean(saleDraft)} onClose={dismiss}>
       {mode === 'delete' && selected && config.deletable && isAdministrator && <DeleteRecordForm resource={resource} recordLabel={recordName} record={selected} onCancel={dismiss} onDeleted={saved} />}
       {resource === 'users' && ['create', 'edit'].includes(mode) && isAdministrator && <UserRecordForm initial={mode === 'edit' && selected ? selected : undefined} currentUserId={user?.id} onCancel={dismiss} onSaved={saved} />}
       {mode === 'create' && editableFields[resource] && <GenericRecordForm key={resource} resource={resource} onCancel={dismiss} onSaved={saved} />}
       {mode === 'edit' && selected && editableFields[resource] && <GenericRecordForm key={String(selected.id)} resource={resource} initial={selected} onCancel={dismiss} onSaved={saved} />}
-      {mode === 'create' && resource === 'sales-orders' && <SalesOrderCreateForm onCancel={dismiss} onCreated={saved} />}
+      {mode === 'create' && resource === 'sales-orders' && <SalesOrderCreateForm build={saleDraft} product={productDraft?.product} onCancel={dismiss} onCreated={saved} />}
+      {mode === 'product-details' && selected && canViewProduct && <ProductDetails id={Number(selected.id)} />}
       {mode === 'create' && resource === 'repairs' && <RepairCreateForm onCancel={dismiss} onSaved={saved} />}
-      {mode === 'create' && resource === 'purchase-orders' && <PurchaseOrderCreateForm onCancel={dismiss} onSaved={saved} />}
-      {mode === 'create' && resource === 'pc-builds' && <PcBuildCreateForm onCancel={dismiss} onSaved={saved} />}
+      {mode === 'create' && resource === 'purchase-orders' && <PurchaseOrderCreateForm product={productDraft?.product} onCancel={dismiss} onSaved={saved} />}
+      {mode === 'create' && resource === 'pc-builds' && <PcBuildCreateForm draft={buildDraft} checkedParts={checkedParts} product={productDraft} onCancel={dismiss} onSaved={saved} />}
       {mode === 'edit' && resource === 'pc-builds' && selected && <PcBuildEditForm id={Number(selected.id)} onCancel={dismiss} onSaved={saved} />}
       {mode === 'create' && resource === 'returns' && <ReturnCreateForm onCancel={dismiss} onSaved={saved} />}
       {mode === 'adjust' && <InventoryActionForm mode="adjust" onCancel={dismiss} onSaved={saved} />}
@@ -209,12 +274,16 @@ function ResourceWorkspace({ resource }: { resource: string }) {
         : query.isError ? <div className="table-state error-text" role="alert">Unable to load this module. Check your permission and API connection.<Button onClick={() => void query.refetch()}>Retry</Button></div>
           : visibleRows.length === 0 ? <div className="table-state">{isFiltered ? 'No records match these filters.' : 'No records yet.'}{isFiltered && <Button onClick={resetFilters}>Clear filters</Button>}</div>
             : <DataTable label={config.title} minWidth={config.tableMinWidth} columns={columns} rows={visibleRows} renderCell={renderCell} sort={sort} onSort={next => { setSort(next); setPage(1) }} rowActions={hasRowActions ? rowActions : undefined} />}
-      <div className="table-footnote"><span>{visibleRows.length} of {query.data?.total ?? rows.length} records · Page {query.data?.current_page ?? page} of {query.data?.last_page ?? 1}{['inventory', 'products'].includes(resource) && ' · Dropdown filters apply to this page'}</span><div className="resource-actions">{page > 1 && <><Button size="small" disabled={query.isFetching} onClick={() => setPage(1)}>First page</Button><Button size="small" disabled={query.isFetching} onClick={() => setPage(previous => previous - 1)}><ChevronLeft />Previous</Button></>}{query.data?.next_page_url && <Button size="small" disabled={query.isFetching} onClick={() => setPage(previous => previous + 1)}>Next<ChevronRight /></Button>}</div></div>
+      <div className="table-footnote">
+        <span>{visibleRows.length} of {query.data?.total ?? rows.length} records · Page {page} of {lastPage ?? page}{['inventory', 'products'].includes(resource) && ' · Dropdown filters apply to this page'}</span>
+        <TablePagination page={page} lastPage={lastPage} pageSize={pageSize} disabled={query.isFetching || (lastPage != null && page > lastPage)} onPageChange={setPage}
+          onPageSizeChange={size => { setPageSize(size); setPage(1) }} />
+      </div>
     </div>
   </main>
 }
 
 function ReportPage() {
   const query = useQuery({ queryKey: ['reports'], queryFn: async () => (await apiClient.get<{ data: Record<string, Record<string, unknown>> }>('/api/v1/reports/dashboard')).data.data })
-  return <main className="dashboard"><PageHeader title="Operational reports" section={navigationSection('/modules/reports')} description="Live summaries across sales, inventory, repairs and purchasing." />{query.isError ? <div className="alert alert-error">Could not load reports.</div> : query.isLoading ? <div className="table-state"><LoaderCircle className="spinner" />Loading reports…</div> : <section className="report-grid">{Object.entries(query.data ?? {}).filter(([, value]) => !Array.isArray(value)).map(([group, values]) => <article className="panel" key={group}><h2>{group.replaceAll('_', ' ')}</h2>{Object.entries(values).map(([key, value]) => <div className="report-line" key={key}><span>{key.replaceAll('_', ' ')}</span><strong>{display(value)}</strong></div>)}</article>)}</section>}</main>
+  return <main className="dashboard"><PageHeader title="Operational reports" description="Live summaries across sales, inventory, repairs and purchasing." />{query.isError ? <div className="alert alert-error">Could not load reports.</div> : query.isLoading ? <div className="table-state"><LoaderCircle className="spinner" />Loading reports…</div> : <section className="report-grid">{Object.entries(query.data ?? {}).filter(([, value]) => !Array.isArray(value)).map(([group, values]) => <article className="panel" key={group}><h2>{group.replaceAll('_', ' ')}</h2>{Object.entries(values).map(([key, value]) => <div className="report-line" key={key}><span>{key.replaceAll('_', ' ')}</span><strong>{display(value)}</strong></div>)}</article>)}</section>}</main>
 }

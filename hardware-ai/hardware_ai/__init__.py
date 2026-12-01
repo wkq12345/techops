@@ -1,0 +1,2 @@
+"""Local hardware catalogue service."""
+

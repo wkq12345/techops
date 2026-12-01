@@ -19,6 +19,13 @@ Code-reviewed on 2026-11-21. These guides describe implementation, not a claim t
 | Access | [Authentication/account](modules/authentication.md), [Users/roles](modules/users-and-roles.md) |
 | Overview | [Dashboard/reports](modules/dashboard-and-reports.md) |
 | Catalog | [Products](modules/products.md), [Categories](modules/categories.md), [Brands](modules/brands.md), [Attributes/compatibility](modules/attributes-and-compatibility.md) |
+| Global AI Assistant | [Milestone 5.7 workflows and verification](modules/global-ai-assistant.md) |
+| Technical Assistant | [Setup and architecture](modules/technical-assistant.md), [Milestone 3 benchmark](modules/technical-assistant-report.md), [Local Ollama setup](modules/local-llm.md) |
+| Hardware compatibility | [Engine and API](modules/hardware-compatibility.md), [Evaluation and coverage](modules/hardware-compatibility-report.md) |
+| AI business workflows | [Audit, workflow guide and API notes](modules/ai-workflow-integration.md) |
+| AI PC Build Assistant | [Setup, architecture and API](modules/pc-build-agent.md), [Benchmark and limitations](modules/pc-build-agent-report.md) |
+| Hardware search | [Local setup and API](modules/hardware-search.md), [Milestone 2 verification and benchmark](modules/hardware-search-report.md) |
+| Hardware data | [Catalogue service and setup](modules/hardware-catalogue.md), [Milestone 1 report](modules/hardware-catalogue-report.md) |
 | Contacts | [Customers](modules/customers.md), [Suppliers](modules/suppliers.md) |
 | Stock | [Warehouses](modules/warehouses.md), [Locations](modules/inventory-locations.md), [Inventory](modules/inventory.md), [Serialized units](modules/serialized-units.md), [Movements](modules/stock-movements.md) |
 | Sales | [Sales orders](modules/sales-orders.md), [Invoices/payments](modules/invoices-and-payments.md), [Quotations](modules/quotations.md) |
@@ -41,3 +48,8 @@ Update the relevant guide alongside code changes: purpose, workflow, fields, per
 
 Use the [module template](MODULE_TEMPLATE.md) when introducing a new module.
 
+
+[Consolidated local development](modules/development-environment.md)
+
+- [Local development](modules/development-environment.md)
+- [Redis development and learning roadmap](modules/redis-development.md)

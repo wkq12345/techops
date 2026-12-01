@@ -48,6 +48,11 @@ class SalesOrderController extends Controller
 
     public function store(SalesOrderRequest $r): JsonResponse
     {
+        if ($r->filled('ai_build_token')) {
+            abort_unless(app()->environment('local') && config('hardware-search.build_agent_enabled'), 404);
+            abort_unless($r->user()->can('products.view') && $r->user()->can('inventory.view'), 403);
+        }
+
         return response()->json(['data' => $this->sales->create($r->validated()), 'message' => 'Sales order created and stock reserved.'], 201);
     }
 

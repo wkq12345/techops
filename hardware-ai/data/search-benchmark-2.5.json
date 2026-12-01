@@ -1,0 +1,798 @@
+{
+  "measured_on": "2026-11-26",
+  "label_sha256": "efcbfc8626b900aed929280ea5a8870908ab9da5ba2a015ad2be570a0e14982d",
+  "measurement_scope": "Warm retrieval against the unchanged Milestone 2.5 evaluation judgments and frozen benchmark fixtures",
+  "reports": [
+    {
+      "catalogue_rows": 126,
+      "load_seconds": 0.138,
+      "model_revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+      "peak_rss_mib": 550.1,
+      "results": {
+        "hybrid": {
+          "by_query_category": {
+            "ambiguous": {
+              "exact_at_1": null,
+              "filter_accuracy": 1,
+              "median_ms": 27.99,
+              "mrr": 1,
+              "ndcg_at_5": 1,
+              "no_match_accuracy": null,
+              "p95_ms": 27.99,
+              "precision_at_5": 0.6,
+              "queries": 1,
+              "recall_at_5": 1
+            },
+            "availability": {
+              "exact_at_1": null,
+              "filter_accuracy": 1,
+              "median_ms": 16.9,
+              "mrr": 1,
+              "ndcg_at_5": 1,
+              "no_match_accuracy": null,
+              "p95_ms": 16.9,
+              "precision_at_5": 0.2,
+              "queries": 1,
+              "recall_at_5": 1
+            },
+            "category": {
+              "exact_at_1": null,
+              "filter_accuracy": 1,
+              "median_ms": 19.28,
+              "mrr": 1,
+              "ndcg_at_5": 1,
+              "no_match_accuracy": null,
+              "p95_ms": 20.76,
+              "precision_at_5": 1,
+              "queries": 2,
+              "recall_at_5": 0.2923
+            },
+            "exact": {
+              "exact_at_1": 1,
+              "filter_accuracy": 1,
+              "median_ms": 26.72,
+              "mrr": 1,
+              "ndcg_at_5": 1,
+              "no_match_accuracy": null,
+              "p95_ms": 26.79,
+              "precision_at_5": 0.2,
+              "queries": 3,
+              "recall_at_5": 1
+            },
+            "identifier": {
+              "exact_at_1": 1,
+              "filter_accuracy": 1,
+              "median_ms": 28.37,
+              "mrr": 1,
+              "ndcg_at_5": 1,
+              "no_match_accuracy": null,
+              "p95_ms": 28.62,
+              "precision_at_5": 0.2,
+              "queries": 2,
+              "recall_at_5": 1
+            },
+            "natural": {
+              "exact_at_1": null,
+              "filter_accuracy": 1,
+              "median_ms": 26.9,
+              "mrr": 1,
+              "ndcg_at_5": 1,
+              "no_match_accuracy": null,
+              "p95_ms": 27.97,
+              "precision_at_5": 0.2,
+              "queries": 2,
+              "recall_at_5": 1
+            },
+            "none": {
+              "exact_at_1": null,
+              "filter_accuracy": 1,
+              "median_ms": 20.6,
+              "mrr": 0,
+              "ndcg_at_5": null,
+              "no_match_accuracy": 1,
+              "p95_ms": 24.6,
+              "precision_at_5": 0,
+              "queries": 2,
+              "recall_at_5": null
+            },
+            "technical": {
+              "exact_at_1": null,
+              "filter_accuracy": 1,
+              "median_ms": 18.36,
+              "mrr": 1,
+              "ndcg_at_5": 1,
+              "no_match_accuracy": null,
+              "p95_ms": 20.21,
+              "precision_at_5": 0.9,
+              "queries": 2,
+              "recall_at_5": 0.6316
+            },
+            "typo": {
+              "exact_at_1": null,
+              "filter_accuracy": 1,
+              "median_ms": 28.55,
+              "mrr": 0.3333,
+              "ndcg_at_5": 0.5,
+              "no_match_accuracy": null,
+              "p95_ms": 28.55,
+              "precision_at_5": 0.2,
+              "queries": 1,
+              "recall_at_5": 1
+            }
+          },
+          "failures": [],
+          "overall": {
+            "exact_at_1": 1,
+            "filter_accuracy": 1,
+            "median_ms": 26.08,
+            "mrr": 0.8333,
+            "ndcg_at_5": 0.9643,
+            "no_match_accuracy": 1,
+            "p95_ms": 28.62,
+            "precision_at_5": 0.3875,
+            "queries": 16,
+            "recall_at_5": 0.8463
+          }
+        },
+        "keyword": {
+          "by_query_category": {
+            "ambiguous": {
+              "exact_at_1": null,
+              "filter_accuracy": 1,
+              "median_ms": 12.21,
+              "mrr": 1,
+              "ndcg_at_5": 1,
+              "no_match_accuracy": null,
+              "p95_ms": 12.21,
+              "precision_at_5": 0.6,
+              "queries": 1,
+              "recall_at_5": 1
+            },
+            "availability": {
+              "exact_at_1": null,
+              "filter_accuracy": 1,
+              "median_ms": 3.37,
+              "mrr": 1,
+              "ndcg_at_5": 1,
+              "no_match_accuracy": null,
+              "p95_ms": 3.37,
+              "precision_at_5": 0.2,
+              "queries": 1,
+              "recall_at_5": 1
+            },
+            "category": {
+              "exact_at_1": null,
+              "filter_accuracy": 1,
+              "median_ms": 5.2,
+              "mrr": 0.5,
+              "ndcg_at_5": 0.5,
+              "no_match_accuracy": null,
+              "p95_ms": 5.49,
+              "precision_at_5": 0.5,
+              "queries": 2,
+              "recall_at_5": 0.1923
+            },
+            "exact": {
+              "exact_at_1": 1,
+              "filter_accuracy": 1,
+              "median_ms": 12.76,
+              "mrr": 1,
+              "ndcg_at_5": 1,
+              "no_match_accuracy": null,
+              "p95_ms": 18.04,
+              "precision_at_5": 0.2,
+              "queries": 3,
+              "recall_at_5": 1
+            },
+            "identifier": {
+              "exact_at_1": 1,
+              "filter_accuracy": 1,
+              "median_ms": 12.09,
+              "mrr": 1,
+              "ndcg_at_5": 1,
+              "no_match_accuracy": null,
+              "p95_ms": 12.32,
+              "precision_at_5": 0.2,
+              "queries": 2,
+              "recall_at_5": 1
+            },
+            "natural": {
+              "exact_at_1": null,
+              "filter_accuracy": 1,
+              "median_ms": 11.8,
+              "mrr": 1,
+              "ndcg_at_5": 1,
+              "no_match_accuracy": null,
+              "p95_ms": 11.96,
+              "precision_at_5": 0.2,
+              "queries": 2,
+              "recall_at_5": 1
+            },
+            "none": {
+              "exact_at_1": null,
+              "filter_accuracy": 1,
+              "median_ms": 8.17,
+              "mrr": 0,
+              "ndcg_at_5": null,
+              "no_match_accuracy": 1,
+              "p95_ms": 12.83,
+              "precision_at_5": 0,
+              "queries": 2,
+              "recall_at_5": null
+            },
+            "technical": {
+              "exact_at_1": null,
+              "filter_accuracy": 1,
+              "median_ms": 4.95,
+              "mrr": 1,
+              "ndcg_at_5": 1,
+              "no_match_accuracy": null,
+              "p95_ms": 5.19,
+              "precision_at_5": 0.9,
+              "queries": 2,
+              "recall_at_5": 0.6316
+            },
+            "typo": {
+              "exact_at_1": null,
+              "filter_accuracy": 1,
+              "median_ms": 12.39,
+              "mrr": 0.1667,
+              "ndcg_at_5": 0,
+              "no_match_accuracy": null,
+              "p95_ms": 12.39,
+              "precision_at_5": 0,
+              "queries": 1,
+              "recall_at_5": 0
+            }
+          },
+          "failures": [
+            {
+              "query": "Ryzen 7 9800XD3",
+              "query_id": "q6",
+              "top_five": [
+                "amd-ryzen-7-9850x3d",
+                "amd-ryzen-7-7800x3d",
+                "amd-ryzen-7-7700x",
+                "amd-ryzen-7-8700g",
+                "cpu-r7-9700x"
+              ]
+            },
+            {
+              "query": "graphic cards",
+              "query_id": "q9",
+              "top_five": []
+            }
+          ],
+          "overall": {
+            "exact_at_1": 1,
+            "filter_accuracy": 1,
+            "median_ms": 11.85,
+            "mrr": 0.7604,
+            "ndcg_at_5": 0.8571,
+            "no_match_accuracy": 1,
+            "p95_ms": 18.04,
+            "precision_at_5": 0.3125,
+            "queries": 16,
+            "recall_at_5": 0.7606
+          }
+        },
+        "semantic": {
+          "by_query_category": {
+            "ambiguous": {
+              "exact_at_1": null,
+              "filter_accuracy": 1,
+              "median_ms": 19.68,
+              "mrr": 1,
+              "ndcg_at_5": 1,
+              "no_match_accuracy": null,
+              "p95_ms": 19.68,
+              "precision_at_5": 0.6,
+              "queries": 1,
+              "recall_at_5": 1
+            },
+            "availability": {
+              "exact_at_1": null,
+              "filter_accuracy": 1,
+              "median_ms": 19.75,
+              "mrr": 1,
+              "ndcg_at_5": 1,
+              "no_match_accuracy": null,
+              "p95_ms": 19.75,
+              "precision_at_5": 0.2,
+              "queries": 1,
+              "recall_at_5": 1
+            },
+            "category": {
+              "exact_at_1": null,
+              "filter_accuracy": 1,
+              "median_ms": 18.71,
+              "mrr": 1,
+              "ndcg_at_5": 1,
+              "no_match_accuracy": null,
+              "p95_ms": 19.9,
+              "precision_at_5": 1,
+              "queries": 2,
+              "recall_at_5": 0.2923
+            },
+            "exact": {
+              "exact_at_1": 1,
+              "filter_accuracy": 1,
+              "median_ms": 27.36,
+              "mrr": 1,
+              "ndcg_at_5": 1,
+              "no_match_accuracy": null,
+              "p95_ms": 29.61,
+              "precision_at_5": 0.2,
+              "queries": 3,
+              "recall_at_5": 1
+            },
+            "identifier": {
+              "exact_at_1": 1,
+              "filter_accuracy": 1,
+              "median_ms": 25.23,
+              "mrr": 1,
+              "ndcg_at_5": 1,
+              "no_match_accuracy": null,
+              "p95_ms": 25.84,
+              "precision_at_5": 0.2,
+              "queries": 2,
+              "recall_at_5": 1
+            },
+            "natural": {
+              "exact_at_1": null,
+              "filter_accuracy": 1,
+              "median_ms": 28.88,
+              "mrr": 0.75,
+              "ndcg_at_5": 0.8155,
+              "no_match_accuracy": null,
+              "p95_ms": 30.79,
+              "precision_at_5": 0.2,
+              "queries": 2,
+              "recall_at_5": 1
+            },
+            "none": {
+              "exact_at_1": null,
+              "filter_accuracy": 1,
+              "median_ms": 21.91,
+              "mrr": 0,
+              "ndcg_at_5": null,
+              "no_match_accuracy": 1,
+              "p95_ms": 23.08,
+              "precision_at_5": 0,
+              "queries": 2,
+              "recall_at_5": null
+            },
+            "technical": {
+              "exact_at_1": null,
+              "filter_accuracy": 1,
+              "median_ms": 19.75,
+              "mrr": 1,
+              "ndcg_at_5": 1,
+              "no_match_accuracy": null,
+              "p95_ms": 21.95,
+              "precision_at_5": 0.9,
+              "queries": 2,
+              "recall_at_5": 0.6316
+            },
+            "typo": {
+              "exact_at_1": null,
+              "filter_accuracy": 1,
+              "median_ms": 25.28,
+              "mrr": 1,
+              "ndcg_at_5": 1,
+              "no_match_accuracy": null,
+              "p95_ms": 25.28,
+              "precision_at_5": 0.2,
+              "queries": 1,
+              "recall_at_5": 1
+            }
+          },
+          "failures": [],
+          "overall": {
+            "exact_at_1": 1,
+            "filter_accuracy": 1,
+            "median_ms": 23.85,
+            "mrr": 0.8438,
+            "ndcg_at_5": 0.9736,
+            "no_match_accuracy": 1,
+            "p95_ms": 30.79,
+            "precision_at_5": 0.3875,
+            "queries": 16,
+            "recall_at_5": 0.8463
+          }
+        }
+      },
+      "split": "dev"
+    },
+    {
+      "catalogue_rows": 126,
+      "load_seconds": 0.147,
+      "model_revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+      "peak_rss_mib": 557.5,
+      "results": {
+        "hybrid": {
+          "by_query_category": {
+            "ambiguous": {
+              "exact_at_1": null,
+              "filter_accuracy": 1,
+              "median_ms": 27.12,
+              "mrr": 1,
+              "ndcg_at_5": 1,
+              "no_match_accuracy": null,
+              "p95_ms": 30.26,
+              "precision_at_5": 0.6667,
+              "queries": 3,
+              "recall_at_5": 1
+            },
+            "availability": {
+              "exact_at_1": null,
+              "filter_accuracy": 1,
+              "median_ms": 16.95,
+              "mrr": 0.75,
+              "ndcg_at_5": 1,
+              "no_match_accuracy": 1,
+              "p95_ms": 17.61,
+              "precision_at_5": 0.15,
+              "queries": 4,
+              "recall_at_5": 1
+            },
+            "category": {
+              "exact_at_1": null,
+              "filter_accuracy": 1,
+              "median_ms": 16.32,
+              "mrr": 1,
+              "ndcg_at_5": 1,
+              "no_match_accuracy": null,
+              "p95_ms": 17.53,
+              "precision_at_5": 1,
+              "queries": 4,
+              "recall_at_5": 0.3646
+            },
+            "exact": {
+              "exact_at_1": 1,
+              "filter_accuracy": 1,
+              "median_ms": 26.57,
+              "mrr": 1,
+              "ndcg_at_5": 1,
+              "no_match_accuracy": null,
+              "p95_ms": 29.35,
+              "precision_at_5": 0.2,
+              "queries": 8,
+              "recall_at_5": 1
+            },
+            "identifier": {
+              "exact_at_1": 1,
+              "filter_accuracy": 1,
+              "median_ms": 29.5,
+              "mrr": 1,
+              "ndcg_at_5": 1,
+              "no_match_accuracy": null,
+              "p95_ms": 30.1,
+              "precision_at_5": 0.2,
+              "queries": 5,
+              "recall_at_5": 1
+            },
+            "natural": {
+              "exact_at_1": null,
+              "filter_accuracy": 1,
+              "median_ms": 26.58,
+              "mrr": 1,
+              "ndcg_at_5": 1,
+              "no_match_accuracy": null,
+              "p95_ms": 27.92,
+              "precision_at_5": 0.2333,
+              "queries": 6,
+              "recall_at_5": 1
+            },
+            "none": {
+              "exact_at_1": null,
+              "filter_accuracy": 1,
+              "median_ms": 15.71,
+              "mrr": 0,
+              "ndcg_at_5": null,
+              "no_match_accuracy": 1,
+              "p95_ms": 26.08,
+              "precision_at_5": 0,
+              "queries": 3,
+              "recall_at_5": null
+            },
+            "technical": {
+              "exact_at_1": null,
+              "filter_accuracy": 1,
+              "median_ms": 17.32,
+              "mrr": 1,
+              "ndcg_at_5": 1,
+              "no_match_accuracy": null,
+              "p95_ms": 18.75,
+              "precision_at_5": 0.84,
+              "queries": 5,
+              "recall_at_5": 0.9
+            },
+            "typo": {
+              "exact_at_1": null,
+              "filter_accuracy": 1,
+              "median_ms": 26.56,
+              "mrr": 1,
+              "ndcg_at_5": 1,
+              "no_match_accuracy": null,
+              "p95_ms": 27.08,
+              "precision_at_5": 0.2,
+              "queries": 4,
+              "recall_at_5": 1
+            }
+          },
+          "failures": [],
+          "overall": {
+            "exact_at_1": 1,
+            "filter_accuracy": 1,
+            "median_ms": 25.77,
+            "mrr": 0.9048,
+            "ndcg_at_5": 1,
+            "no_match_accuracy": 1,
+            "p95_ms": 29.81,
+            "precision_at_5": 0.3714,
+            "queries": 42,
+            "recall_at_5": 0.92
+          }
+        },
+        "keyword": {
+          "by_query_category": {
+            "ambiguous": {
+              "exact_at_1": null,
+              "filter_accuracy": 1,
+              "median_ms": 12.04,
+              "mrr": 1,
+              "ndcg_at_5": 1,
+              "no_match_accuracy": null,
+              "p95_ms": 12.44,
+              "precision_at_5": 0.6667,
+              "queries": 3,
+              "recall_at_5": 1
+            },
+            "availability": {
+              "exact_at_1": null,
+              "filter_accuracy": 1,
+              "median_ms": 3.19,
+              "mrr": 0.75,
+              "ndcg_at_5": 1,
+              "no_match_accuracy": 1,
+              "p95_ms": 4.1,
+              "precision_at_5": 0.15,
+              "queries": 4,
+              "recall_at_5": 1
+            },
+            "category": {
+              "exact_at_1": null,
+              "filter_accuracy": 1,
+              "median_ms": 4.21,
+              "mrr": 1,
+              "ndcg_at_5": 1,
+              "no_match_accuracy": null,
+              "p95_ms": 5.18,
+              "precision_at_5": 1,
+              "queries": 4,
+              "recall_at_5": 0.3646
+            },
+            "exact": {
+              "exact_at_1": 1,
+              "filter_accuracy": 1,
+              "median_ms": 12.23,
+              "mrr": 1,
+              "ndcg_at_5": 1,
+              "no_match_accuracy": null,
+              "p95_ms": 18.23,
+              "precision_at_5": 0.2,
+              "queries": 8,
+              "recall_at_5": 1
+            },
+            "identifier": {
+              "exact_at_1": 1,
+              "filter_accuracy": 1,
+              "median_ms": 12.32,
+              "mrr": 1,
+              "ndcg_at_5": 1,
+              "no_match_accuracy": null,
+              "p95_ms": 13.62,
+              "precision_at_5": 0.2,
+              "queries": 5,
+              "recall_at_5": 1
+            },
+            "natural": {
+              "exact_at_1": null,
+              "filter_accuracy": 1,
+              "median_ms": 12.39,
+              "mrr": 0.9167,
+              "ndcg_at_5": 0.9489,
+              "no_match_accuracy": null,
+              "p95_ms": 13.04,
+              "precision_at_5": 0.2333,
+              "queries": 6,
+              "recall_at_5": 1
+            },
+            "none": {
+              "exact_at_1": null,
+              "filter_accuracy": 1,
+              "median_ms": 3.08,
+              "mrr": 0,
+              "ndcg_at_5": null,
+              "no_match_accuracy": 1,
+              "p95_ms": 11.99,
+              "precision_at_5": 0,
+              "queries": 3,
+              "recall_at_5": null
+            },
+            "technical": {
+              "exact_at_1": null,
+              "filter_accuracy": 1,
+              "median_ms": 3.65,
+              "mrr": 1,
+              "ndcg_at_5": 1,
+              "no_match_accuracy": null,
+              "p95_ms": 4.12,
+              "precision_at_5": 0.84,
+              "queries": 5,
+              "recall_at_5": 0.9
+            },
+            "typo": {
+              "exact_at_1": null,
+              "filter_accuracy": 1,
+              "median_ms": 12.01,
+              "mrr": 0.875,
+              "ndcg_at_5": 0.9077,
+              "no_match_accuracy": null,
+              "p95_ms": 12.56,
+              "precision_at_5": 0.2,
+              "queries": 4,
+              "recall_at_5": 1
+            }
+          },
+          "failures": [],
+          "overall": {
+            "exact_at_1": 1,
+            "filter_accuracy": 1,
+            "median_ms": 11.99,
+            "mrr": 0.881,
+            "ndcg_at_5": 0.9822,
+            "no_match_accuracy": 1,
+            "p95_ms": 13.04,
+            "precision_at_5": 0.3714,
+            "queries": 42,
+            "recall_at_5": 0.92
+          }
+        },
+        "semantic": {
+          "by_query_category": {
+            "ambiguous": {
+              "exact_at_1": null,
+              "filter_accuracy": 1,
+              "median_ms": 21.14,
+              "mrr": 1,
+              "ndcg_at_5": 1,
+              "no_match_accuracy": null,
+              "p95_ms": 22.43,
+              "precision_at_5": 0.6667,
+              "queries": 3,
+              "recall_at_5": 1
+            },
+            "availability": {
+              "exact_at_1": null,
+              "filter_accuracy": 1,
+              "median_ms": 17.78,
+              "mrr": 0.75,
+              "ndcg_at_5": 1,
+              "no_match_accuracy": 1,
+              "p95_ms": 19.57,
+              "precision_at_5": 0.15,
+              "queries": 4,
+              "recall_at_5": 1
+            },
+            "category": {
+              "exact_at_1": null,
+              "filter_accuracy": 1,
+              "median_ms": 16.3,
+              "mrr": 1,
+              "ndcg_at_5": 1,
+              "no_match_accuracy": null,
+              "p95_ms": 16.82,
+              "precision_at_5": 1,
+              "queries": 4,
+              "recall_at_5": 0.3646
+            },
+            "exact": {
+              "exact_at_1": 1,
+              "filter_accuracy": 1,
+              "median_ms": 23.6,
+              "mrr": 1,
+              "ndcg_at_5": 1,
+              "no_match_accuracy": null,
+              "p95_ms": 38.85,
+              "precision_at_5": 0.2,
+              "queries": 8,
+              "recall_at_5": 1
+            },
+            "identifier": {
+              "exact_at_1": 1,
+              "filter_accuracy": 1,
+              "median_ms": 26.01,
+              "mrr": 1,
+              "ndcg_at_5": 1,
+              "no_match_accuracy": null,
+              "p95_ms": 26.81,
+              "precision_at_5": 0.2,
+              "queries": 5,
+              "recall_at_5": 1
+            },
+            "natural": {
+              "exact_at_1": null,
+              "filter_accuracy": 1,
+              "median_ms": 23.26,
+              "mrr": 1,
+              "ndcg_at_5": 1,
+              "no_match_accuracy": null,
+              "p95_ms": 24.09,
+              "precision_at_5": 0.2333,
+              "queries": 6,
+              "recall_at_5": 1
+            },
+            "none": {
+              "exact_at_1": null,
+              "filter_accuracy": 1,
+              "median_ms": 17.01,
+              "mrr": 0,
+              "ndcg_at_5": null,
+              "no_match_accuracy": 1,
+              "p95_ms": 23.19,
+              "precision_at_5": 0,
+              "queries": 3,
+              "recall_at_5": null
+            },
+            "technical": {
+              "exact_at_1": null,
+              "filter_accuracy": 1,
+              "median_ms": 18.37,
+              "mrr": 1,
+              "ndcg_at_5": 1,
+              "no_match_accuracy": null,
+              "p95_ms": 18.77,
+              "precision_at_5": 0.84,
+              "queries": 5,
+              "recall_at_5": 0.9
+            },
+            "typo": {
+              "exact_at_1": null,
+              "filter_accuracy": 1,
+              "median_ms": 22.83,
+              "mrr": 1,
+              "ndcg_at_5": 1,
+              "no_match_accuracy": null,
+              "p95_ms": 24.82,
+              "precision_at_5": 0.2,
+              "queries": 4,
+              "recall_at_5": 1
+            }
+          },
+          "failures": [],
+          "overall": {
+            "exact_at_1": 1,
+            "filter_accuracy": 1,
+            "median_ms": 21.95,
+            "mrr": 0.9048,
+            "ndcg_at_5": 1,
+            "no_match_accuracy": 1,
+            "p95_ms": 26.81,
+            "precision_at_5": 0.3714,
+            "queries": 42,
+            "recall_at_5": 0.92
+          }
+        }
+      },
+      "split": "held_out"
+    }
+  ],
+  "docker_stats": [
+    "techops-search-hardware-ai-1|411.3MiB / 7.429GiB|0.20%",
+    "techops-search-backend-1|35.96MiB / 7.429GiB|0.03%",
+    "techops-search-postgres-1|52.59MiB / 7.429GiB|0.00%",
+    "techops-search-frontend-1|9.629MiB / 7.429GiB|0.00%"
+  ]
+}

@@ -14,13 +14,19 @@ use Illuminate\Validation\ValidationException;
 
 class SalesService
 {
-    public function __construct(private readonly InventoryService $inventory, private readonly AuditService $audit, private readonly InventoryLocationService $bins, private readonly RecordCodeService $codes) {}
+    public function __construct(private readonly InventoryService $inventory, private readonly AuditService $audit, private readonly InventoryLocationService $bins, private readonly RecordCodeService $codes, private readonly BuildSaleDraft $buildDrafts) {}
 
     public function create(array $data): SalesOrder
     {
         return DB::transaction(function () use ($data): SalesOrder {
             $inputs = $data['items'];
-            $products = Product::query()->whereIn('id', array_column($inputs, 'product_id'))->orderBy('id')->lockForUpdate()->get()->keyBy('id');
+            $draft = isset($data['ai_build_token']) ? $this->buildDrafts->read($data['ai_build_token']) : null;
+            $products = Product::query()
+                ->whereIn('id', [...array_column($inputs, 'product_id'), ...array_column($draft['parts'] ?? [], 'product_id')])
+                ->orderBy('id')->lockForUpdate()->get()->keyBy('id');
+            if ($draft) {
+                $this->buildDrafts->validate($draft, $inputs);
+            }
             $locationIds = collect($inputs)->map(fn ($input) => $input['warehouse_id'] ?? $data['warehouse_id'] ?? null)->filter()->unique()->values();
             $locations = Warehouse::query()->whereIn('id', $locationIds)->orderBy('id')->lockForUpdate()->get()->keyBy('id');
             foreach ($inputs as $index => &$input) {
@@ -77,7 +83,11 @@ class SalesService
             }
             $tax = round($subtotal * (float) ($data['tax_rate'] ?? 0), 2);
             $order->update(['subtotal' => $subtotal, 'tax' => $tax, 'total' => $subtotal + $tax]);
-            $this->audit->record('sales_order.created', $order, null, $order->fresh('items')->toArray());
+            $snapshot = $order->fresh('items')->toArray();
+            if ($draft) {
+                $snapshot['ai_build_draft'] = $draft['nonce'];
+            }
+            $this->audit->record('sales_order.created', $order, null, $snapshot);
 
             return $order->fresh('items');
         });
