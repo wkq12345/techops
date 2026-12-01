@@ -35,7 +35,7 @@ export function DropdownMenu({ label, trigger, heading, items }: {
   return <div className="dropdown-menu" ref={root} onBlur={event => {
     if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget as Node)) setOpen(false)
   }}>
-    <Button variant="ghost" className="account-menu-trigger" aria-label={label} aria-haspopup="menu" aria-expanded={open} aria-controls={open ? id : undefined}
+    <Button variant="ghost" size="icon" className="dropdown-menu-trigger" title={label} aria-label={label} aria-haspopup="menu" aria-expanded={open} aria-controls={open ? id : undefined}
       onClick={event => { triggerButton.current = event.currentTarget; focusLast.current = false; setOpen(!open) }}
       onKeyDown={event => {
         if (['ArrowDown', 'ArrowUp'].includes(event.key)) {

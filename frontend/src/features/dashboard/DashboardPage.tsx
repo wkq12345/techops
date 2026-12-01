@@ -4,7 +4,6 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Button, ButtonLink } from '../../components/ui/Button'
 import { PageHeader } from '../../components/ui/PageHeader'
-import { navigationSection } from '../../components/layout/navigation-config'
 import { StatusBadge } from '../../components/ui/StatusBadge'
 import { apiClient } from '../../services/api-client'
 import { useCurrentUser } from '../auth/use-current-user'
@@ -42,7 +41,7 @@ export function DashboardPage() {
   const lowStockTone = data ? (data.inventory.low_stock > 0 ? 'warning' : 'success') : 'primary'
 
   return <main className="dashboard">
-    <PageHeader title="Operations overview" description="Open work and stock availability across your business." section={navigationSection('/dashboard')} actions={<Button variant="primary" onClick={refresh} disabled={refreshing}><RefreshCw className={refreshing ? 'spinner' : ''} />Refresh</Button>} />
+    <PageHeader title="Operations overview" description="Open work and stock availability across your business." actions={<Button variant="primary" onClick={refresh} disabled={refreshing}><RefreshCw className={refreshing ? 'spinner' : ''} />Refresh</Button>} />
     {report.isError && <div className="alert alert-error" role="alert">The business summary could not be loaded. <Button size="small" onClick={() => void report.refetch()}>Retry</Button></div>}
     {can('reports.view') && <section className="table-panel business-summary" aria-label="Business summary"><div className="table-scroll"><table><thead><tr>
       <th><span className="summary-label"><ShoppingCart aria-hidden="true" />Sales orders · all time</span></th>

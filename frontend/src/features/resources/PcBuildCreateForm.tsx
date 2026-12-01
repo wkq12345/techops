@@ -1,18 +1,23 @@
+import { useInModal } from '../../components/ui/Modal'
+import type { ComponentSelection } from '../assistant/assistant-categories'
+import { useAiAssist } from '../assistant/AiAssistProvider'
+import type { BuildDraft } from './PcBuildAgent'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Plus, Trash2 } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { apiClient } from '../../services/api-client'
 import { getFormError } from '../auth/form-error'
-import { Choice, optionLabel, useCatalog } from './workflow-utils'
+import { Choice, useCatalog } from './workflow-utils'
 import { FormPanel } from '../../components/ui/FormPanel'
 import { Field } from '../../components/ui/Field'
 import { Button } from '../../components/ui/Button'
 import { PcBuildCompatibility } from './PcBuildCompatibility'
 import { editablePcBuild } from './pc-build-utils'
+import { CategoryProductPicker, type ProductOption } from './CategoryProductPicker'
 
 const componentTypes = ['cpu', 'motherboard', 'ram', 'gpu', 'ssd', 'psu', 'case', 'cooler', 'other']
-interface Line { key: string; productId: string; componentType: string; quantity: string }
-const newLine = (): Line => ({ key: crypto.randomUUID(), productId: '', componentType: '', quantity: '1' })
+interface Line { key: string; productId: string; componentType: string; categoryId: string; product?: ProductOption; quantity: string }
+const newLine = (): Line => ({ key: crypto.randomUUID(), productId: '', componentType: '', categoryId: '', quantity: '1' })
 interface BuildRecord extends Record<string, unknown> {
   id: number; customer_id?: number | null; budget?: string | number | null; notes?: string | null
   items: Array<{ id: number; product_id: number; component_type: string; quantity: string | number }>
@@ -26,15 +31,31 @@ export function PcBuildEditForm({ id, onCancel, onSaved }: { id: number; onCance
   return <PcBuildCreateForm key={id} initial={detail.data} onCancel={onCancel} onSaved={onSaved} />
 }
 
-export function PcBuildCreateForm({ initial, onCancel, onSaved }: { initial?: BuildRecord; onCancel: () => void; onSaved: () => void }) {
+export function PcBuildCreateForm({ initial, draft, checkedParts, product, onCancel, onSaved }: {
+  initial?: BuildRecord; draft?: BuildDraft; checkedParts?: ComponentSelection[]; product?: { product: ProductOption; category: string }; onCancel: () => void; onSaved: () => void
+}) {
+  const assistant = useAiAssist()
+  const overlay = useInModal()
   const customers = useCatalog('customers')
-  const products = useCatalog('products')
   const categories = useCatalog('categories')
   const client = useQueryClient()
   const [customerId, setCustomerId] = useState(initial?.customer_id ? String(initial.customer_id) : '')
-  const [budget, setBudget] = useState(initial?.budget != null ? String(initial.budget) : '')
+  const [budget, setBudget] = useState(String(initial?.budget ?? draft?.budget ?? ''))
   const [notes, setNotes] = useState(initial?.notes ?? '')
-  const [lines, setLines] = useState<Line[]>(() => initial?.items.length ? initial.items.map(item => ({ key: String(item.id), productId: String(item.product_id), componentType: item.component_type, quantity: String(item.quantity) })) : [newLine()])
+  const [lines, setLines] = useState<Line[]>(() => {
+    if (initial?.items.length) return initial.items.map(item => ({ ...newLine(), productId: String(item.product_id), componentType: item.component_type, quantity: String(item.quantity) }))
+    if (checkedParts?.length) return checkedParts.map(item => ({
+      ...newLine(), productId: String(item.product_id), componentType: item.category === 'storage' ? 'ssd' : item.category,
+      quantity: String(item.quantity),
+    }))
+    if (draft?.items.length) return draft.items.map(item => ({
+      ...newLine(), productId: String(item.product_id), componentType: item.category === 'storage' ? 'ssd' : item.category,
+      quantity: String(item.quantity),
+      product: { id: item.product_id, name: item.name, sku: item.sku, status: 'active', tracking_type: item.tracking_type, selling_price: item.unit_price ?? '' },
+    }))
+    return [product ? { ...newLine(), productId: String(product.product.id), product: product.product,
+      componentType: product.category === 'storage' ? 'ssd' : product.category, categoryId: String(product.product.category_id ?? '') } : newLine()]
+  })
   const [error, setError] = useState('')
   const update = (key: string, change: Partial<Line>) => setLines(current => current.map(line => line.key === key ? { ...line, ...change } : line))
   const save = useMutation({
@@ -53,7 +74,12 @@ export function PcBuildCreateForm({ initial, onCancel, onSaved }: { initial?: Bu
   const customerOptions = customers.data ?? []
   const selectableCustomers = customerId && !customerOptions.some(row => String(row.id) === customerId) ? [{ id: Number(customerId), name: `Customer #${customerId}` }, ...customerOptions] : customerOptions
   return <FormPanel title={initial ? 'Edit PC build' : 'Create PC build'}>
-    {(customers.isError || products.isError || categories.isError) && <div className="alert alert-error" role="alert">Could not load customers, categories or the component catalog. <Button onClick={() => { void customers.refetch(); void products.refetch(); void categories.refetch() }}>Retry</Button></div>}
+    {assistant?.allowed.includes('compatibility') && <Button size="small" disabled={!lines.some(line => line.productId && line.componentType && line.componentType !== 'other')} onClick={() => assistant.show('compatibility', {
+      label: initial?.number ? String(initial.number) : 'Current PC build draft', overlay,
+      components: lines.filter(line => line.productId && line.componentType && line.componentType !== 'other')
+        .map(line => ({ product_id: Number(line.productId), category: line.componentType, quantity: Number(line.quantity) })),
+    })}>Check current components</Button>}
+    {(customers.isError || categories.isError) && <div className="alert alert-error" role="alert">Could not load customers, categories or the component catalog. <Button onClick={() => { void customers.refetch(); void categories.refetch() }}>Retry</Button></div>}
     {(error || save.isError) && <div className="alert alert-error" role="alert">{error || getFormError(save.error)}</div>}
     <form onSubmit={submit}><div className="order-form-grid">
       <Choice label="Customer" value={customerId} onChange={setCustomerId} rows={selectableCustomers} />
@@ -61,12 +87,16 @@ export function PcBuildCreateForm({ initial, onCancel, onSaved }: { initial?: Bu
       <Field label="Requirements / notes"><textarea rows={2} value={notes} onChange={event => setNotes(event.target.value)} /></Field>
     </div><div className="order-items-heading"><h3>Components</h3><button className="button page-button" type="button" onClick={() => setLines(current => [...current, newLine()])}><Plus /> Add component</button></div>
       <div className="order-items">{lines.map(line => <div className="order-item-row purchase-line" key={line.key}>
-        <Field label="Component type" required><select value={line.componentType} onChange={event => update(line.key, { componentType: event.target.value, productId: '' })} required><option value="">Select type</option>{line.componentType && !componentTypes.includes(line.componentType) && <option value={line.componentType}>{line.componentType}</option>}{componentTypes.map(type => <option key={type} value={type}>{type.toUpperCase()}</option>)}</select></Field>
-        <Field label="Product" required><select value={line.productId} onChange={event => update(line.key, { productId: event.target.value })} required><option value="">Select product</option>{line.productId && !products.data?.some(row => String(row.id) === line.productId) && <option value={line.productId}>Product #{line.productId} (current)</option>}{filterBuildProducts(products.data ?? [], categories.data ?? [], line.componentType).filter(row => String(row.id) === line.productId || (row.status === 'active' && row.tracking_type !== 'none')).map(row => <option key={row.id} value={row.id}>{optionLabel(row)}</option>)}</select></Field>
+        <Field label="Component type" required><select value={line.componentType} onChange={event => update(line.key, { componentType: event.target.value, categoryId: '', productId: '', product: undefined })} required><option value="">Select type</option>{line.componentType && !componentTypes.includes(line.componentType) && <option value={line.componentType}>{line.componentType}</option>}{componentTypes.map(type => <option key={type} value={type}>{type.toUpperCase()}</option>)}</select></Field>
+        <div className="order-form-grid"><CategoryProductPicker categoryId={line.categoryId} productId={line.productId} selected={line.product}
+          disabled={save.isPending} hardwareCategory={line.componentType === 'ssd' ? 'storage' : ['cpu', 'motherboard', 'ram', 'gpu', 'psu', 'case'].includes(line.componentType) ? line.componentType : undefined}
+          eligible={product => product.tracking_type !== 'none' && filterBuildProducts([product], categories.data ?? [], line.componentType).length > 0}
+          onCategoryChange={categoryId => update(line.key, { categoryId, productId: '', product: undefined })}
+          onProductChange={product => update(line.key, { productId: product ? String(product.id) : '', product })} /></div>
         <Field label="Quantity" required><input type="number" min="0.001" step="any" value={line.quantity} onChange={event => update(line.key, { quantity: event.target.value })} required /></Field>
         <button className="icon-button remove-item" type="button" onClick={() => setLines(current => current.filter(item => item.key !== line.key))} disabled={lines.length === 1} aria-label="Remove component"><Trash2 /></button>
       </div>)}</div>
-      <div className="order-form-footer"><span /><div><button className="button page-button" type="button" onClick={onCancel}>Cancel</button><button className="button compact-button" type="submit" disabled={save.isPending || customers.isLoading || products.isLoading || customers.isError || products.isError}>{save.isPending ? 'Saving…' : initial ? 'Save changes' : 'Create build'}</button></div></div>
+      <div className="order-form-footer"><span /><div><button className="button page-button" type="button" onClick={onCancel}>Cancel</button><button className="button compact-button" type="submit" disabled={save.isPending || customers.isLoading || customers.isError}>{save.isPending ? 'Saving…' : initial ? 'Save changes' : 'Create build'}</button></div></div>
     </form>
     {initial && <PcBuildCompatibility buildId={initial.id} showSaveHint />}
   </FormPanel>

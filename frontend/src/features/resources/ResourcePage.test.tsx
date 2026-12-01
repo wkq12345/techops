@@ -29,8 +29,8 @@ describe('Sales Orders workspace', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'New sales order' }))
     await screen.findByRole('heading', { name: 'Create sales order' })
-    await screen.findByRole('option', { name: /CPU-1/ })
-    fireEvent.change(screen.getByLabelText(/^Product/), { target: { value: '2' } })
+    fireEvent.change(screen.getByRole('searchbox', { name: 'Search or scan SKU / barcode' }), { target: { value: 'CPU' } })
+    fireEvent.click(await screen.findByRole('button', { name: /CPU-1/ }))
     await screen.findByRole('option', { name: /WH01.*Main Shop/ })
     fireEvent.change(screen.getByLabelText(/^Warehouse/), { target: { value: '1' } })
     await screen.findByRole('option', { name: /BIN01.*Rack A/ })

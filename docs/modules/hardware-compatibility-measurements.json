@@ -1,0 +1,226 @@
+{
+    "coverage": {
+        "cpu": {
+            "records": 30,
+            "mapped_products": 10,
+            "fields": {
+                "socket": {
+                    "known": 30,
+                    "unknown": 0
+                },
+                "supported_chipsets": {
+                    "known": 30,
+                    "unknown": 0
+                },
+                "ram_type": {
+                    "known": 30,
+                    "unknown": 0
+                },
+                "power_w": {
+                    "known": 30,
+                    "unknown": 0
+                }
+            }
+        },
+        "motherboard": {
+            "records": 16,
+            "mapped_products": 10,
+            "fields": {
+                "socket": {
+                    "known": 16,
+                    "unknown": 0
+                },
+                "chipset": {
+                    "known": 16,
+                    "unknown": 0
+                },
+                "ram_type": {
+                    "known": 16,
+                    "unknown": 0
+                },
+                "ram_slots": {
+                    "known": 16,
+                    "unknown": 0
+                },
+                "ram_max_gb": {
+                    "known": 16,
+                    "unknown": 0
+                },
+                "form_factor": {
+                    "known": 16,
+                    "unknown": 0
+                },
+                "gpu_slot_gen": {
+                    "known": 1,
+                    "unknown": 15
+                },
+                "gpu_slot_width": {
+                    "known": 1,
+                    "unknown": 15
+                },
+                "m2_slots": {
+                    "known": 16,
+                    "unknown": 0
+                },
+                "nvme_sizes": {
+                    "known": 1,
+                    "unknown": 15
+                },
+                "sata_ports": {
+                    "known": 1,
+                    "unknown": 15
+                },
+                "bios_support": {
+                    "known": 1,
+                    "unknown": 15
+                }
+            }
+        },
+        "ram": {
+            "records": 13,
+            "mapped_products": 10,
+            "fields": {
+                "ram_type": {
+                    "known": 13,
+                    "unknown": 0
+                },
+                "capacity_gb": {
+                    "known": 13,
+                    "unknown": 0
+                },
+                "modules": {
+                    "known": 13,
+                    "unknown": 0
+                }
+            }
+        },
+        "gpu": {
+            "records": 25,
+            "mapped_products": 10,
+            "fields": {
+                "pcie_gen": {
+                    "known": 22,
+                    "unknown": 3
+                },
+                "pcie_width": {
+                    "known": 22,
+                    "unknown": 3
+                },
+                "length_mm": {
+                    "known": 21,
+                    "unknown": 4
+                },
+                "power_w": {
+                    "known": 21,
+                    "unknown": 4
+                },
+                "psu_min_w": {
+                    "known": 14,
+                    "unknown": 11
+                },
+                "connector_options": {
+                    "known": 1,
+                    "unknown": 24
+                },
+                "height_mm": {
+                    "known": 1,
+                    "unknown": 24
+                },
+                "thickness_slots": {
+                    "known": 1,
+                    "unknown": 24
+                },
+                "cable_clearance_mm": {
+                    "known": 1,
+                    "unknown": 24
+                }
+            }
+        },
+        "storage": {
+            "records": 15,
+            "mapped_products": 10,
+            "fields": {
+                "interface": {
+                    "known": 15,
+                    "unknown": 0
+                },
+                "storage_size": {
+                    "known": 13,
+                    "unknown": 2
+                }
+            }
+        },
+        "psu": {
+            "records": 12,
+            "mapped_products": 10,
+            "fields": {
+                "wattage_w": {
+                    "known": 12,
+                    "unknown": 0
+                },
+                "form_factor": {
+                    "known": 12,
+                    "unknown": 0
+                },
+                "connectors": {
+                    "known": 1,
+                    "unknown": 11
+                }
+            }
+        },
+        "case": {
+            "records": 15,
+            "mapped_products": 10,
+            "fields": {
+                "supports_form_factors": {
+                    "known": 15,
+                    "unknown": 0
+                },
+                "max_gpu_length_mm": {
+                    "known": 15,
+                    "unknown": 0
+                },
+                "gpu_clearance": {
+                    "known": 2,
+                    "unknown": 13
+                },
+                "psu_form_factors": {
+                    "known": 1,
+                    "unknown": 14
+                },
+                "max_cpu_cooler_mm": {
+                    "known": 15,
+                    "unknown": 0
+                },
+                "gpu_height_limit_mm": {
+                    "known": 0,
+                    "unknown": 15
+                },
+                "gpu_slots_limit": {
+                    "known": 0,
+                    "unknown": 15
+                },
+                "gpu_cable_space_mm": {
+                    "known": 0,
+                    "unknown": 15
+                }
+            }
+        }
+    },
+    "latency": {
+        "p50_ms": 16.771,
+        "p95_ms": 17.292,
+        "validation_samples": 10,
+        "alternatives_ms_single_sample": 20.32
+    },
+    "alternatives": {
+        "revalidated": 8,
+        "stock_and_budget_filtered": 4
+    },
+    "verified_scenarios": [
+        "verified BIOS minimum and missing BIOS",
+        "mapped out-of-stock GPU and low PSU",
+        "unmapped family GPU",
+        "under-budget and stock-filtered alternatives"
+    ]
+}

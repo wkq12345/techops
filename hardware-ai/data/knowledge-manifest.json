@@ -1,0 +1,320 @@
+[
+  {
+    "key": "amd-9600x",
+    "title": "AMD Ryzen 5 9600X specifications",
+    "publisher": "AMD",
+    "url": "https://www.amd.com/en/products/processors/desktops/ryzen/9000-series/amd-ryzen-5-9600x.html",
+    "version": "web snapshot",
+    "parts": [
+      "cpu-r5-9600x"
+    ],
+    "acquired_on": "2026-11-26",
+    "usage_terms": "Publisher material has no verified redistribution licence for this use. Independently worded technical facts only. Original page or PDF excluded.",
+    "sections": [
+      {
+        "heading": "General Specifications",
+        "content": "AMD Ryzen 5 9600X uses socket AM5, has 6 CPU cores and 12 threads, and has a default TDP of 65 W. Ryzen 5 9600X has a maximum boost clock of 5.4 GHz and 32 MB of L3 cache.",
+        "page": null
+      },
+      {
+        "heading": "Connectivity",
+        "content": "Ryzen 5 9600X supports two memory channels and DDR5 UDIMMs. AMD lists DDR5-5600 for Ryzen 5 9600X with two DIMMs and DDR5-3600 with four DIMMs. AMD's Ryzen 5 9600X specification page lists a maximum of 256 GB of RAM.",
+        "page": null
+      }
+    ],
+    "sha256": "77374e2f84cccacceca3fb3accccf410114c56b65049caa090708fdeb6836c96"
+  },
+  {
+    "key": "amd-9700x",
+    "title": "AMD Ryzen 7 9700X specifications",
+    "publisher": "AMD",
+    "url": "https://www.amd.com/en/products/processors/desktops/ryzen/9000-series/amd-ryzen-7-9700X.html",
+    "version": "web snapshot",
+    "parts": [
+      "cpu-r7-9700x"
+    ],
+    "acquired_on": "2026-11-26",
+    "usage_terms": "Publisher material has no verified redistribution licence for this use. Independently worded technical facts only. Original page or PDF excluded.",
+    "sections": [
+      {
+        "heading": "General Specifications",
+        "content": "Ryzen 7 9700X is an AM5 Zen 5 processor with 8 cores and 16 threads. AMD specifies a 65 W default TDP, up to 5.5 GHz boost and 32 MB of L3 cache for the Ryzen 7 9700X.",
+        "page": null
+      }
+    ],
+    "sha256": "ccd21dd285f83cd0f150657459b0c63ccbac90507bd646a6537e8061532df333"
+  },
+  {
+    "key": "amd-9800x3d",
+    "title": "AMD Ryzen 7 9800X3D specifications",
+    "publisher": "AMD",
+    "url": "https://www.amd.com/en/products/processors/desktops/ryzen/9000-series/amd-ryzen-7-9800X3d.html",
+    "version": "web snapshot",
+    "parts": [
+      "cpu-r7-9800x3d"
+    ],
+    "acquired_on": "2026-11-26",
+    "usage_terms": "Publisher material has no verified redistribution licence for this use. Independently worded technical facts only. Original page or PDF excluded.",
+    "sections": [
+      {
+        "heading": "General Specifications",
+        "content": "Ryzen 7 9800X3D uses the AM5 socket and has 8 cores and 16 threads. Ryzen 7 9800X3D has 96 MB of L3 cache, 120 W default TDP and a maximum boost clock of 5.2 GHz.",
+        "page": null
+      }
+    ],
+    "sha256": "ceb57aebfa5ad3bf5c03965d02ccd8d59ed93bcbb282f7cb7500ecfe1b5d47ef"
+  },
+  {
+    "key": "amd-store-9600x",
+    "title": "AMD Store Ryzen 5 9600X specifications",
+    "publisher": "AMD",
+    "url": "https://shop-us-en.amd.com/amd-ryzen-5-9600x-processor/",
+    "version": "web snapshot",
+    "parts": [
+      "cpu-r5-9600x"
+    ],
+    "acquired_on": "2026-11-26",
+    "usage_terms": "Publisher material has no verified redistribution licence for this use. Independently worded technical facts only. Original page or PDF excluded.",
+    "sections": [
+      {
+        "heading": "Connectivity",
+        "content": "The AMD Store lists maximum memory of 192 GB for the Ryzen 5 9600X. That listing gives DDR5-5600 with two DIMMs and DDR5-3600 with four DIMMs.",
+        "page": null
+      }
+    ],
+    "sha256": "601face94b1f2ae80b54401ceb4a4ad3dc63b26ee3685f248d61508c9afe1b80"
+  },
+  {
+    "key": "amd-rx9060xt",
+    "title": "AMD Radeon RX 9060 XT 16GB specifications",
+    "publisher": "AMD",
+    "url": "https://www.amd.com/en/products/graphics/desktops/radeon/9000-series/amd-radeon-rx-9060xt.html",
+    "version": "web snapshot",
+    "parts": [
+      "gpu-rx-9060-xt-16gb"
+    ],
+    "acquired_on": "2026-11-26",
+    "usage_terms": "Publisher material has no verified redistribution licence for this use. Independently worded technical facts only. Original page or PDF excluded.",
+    "sections": [
+      {
+        "heading": "GPU Memory",
+        "content": "AMD Radeon RX 9060 XT 16GB uses 16 GB of GDDR6 and a 128-bit memory interface.",
+        "page": null
+      },
+      {
+        "heading": "Requirements",
+        "content": "AMD lists 160 W typical desktop board power and recommends at least a 450 W power supply for its Radeon RX 9060 XT 16GB.",
+        "page": null
+      }
+    ],
+    "sha256": "62880d150bab7a83bceb6628317089780e82209220eb9f74f045c1307ab6953e"
+  },
+  {
+    "key": "nvidia-compare",
+    "title": "NVIDIA GeForce 50 Series comparative specifications",
+    "publisher": "NVIDIA",
+    "url": "https://www.nvidia.com/en-gb/geforce/graphics-cards/compare/?section=compare-16",
+    "version": "web snapshot",
+    "parts": [
+      "gpu-rtx-5070",
+      "gpu-rtx-5070-ti-16gb",
+      "gpu-rtx-5060-ti-16gb",
+      "gpu-rtx-5080-fe"
+    ],
+    "acquired_on": "2026-11-26",
+    "usage_terms": "Publisher material has no verified redistribution licence for this use. Independently worded technical facts only. Original page or PDF excluded.",
+    "sections": [
+      {
+        "heading": "Memory Specs",
+        "content": "NVIDIA lists 12 GB GDDR7 for the GeForce RTX 5070 and 16 GB GDDR7 for the RTX 5070 Ti. NVIDIA lists 16 GB GDDR7 for the GeForce RTX 5080 and 8 GB or 16 GB GDDR7 variants for the RTX 5060 Ti.",
+        "page": null
+      }
+    ],
+    "sha256": "400870fd6af63e6464c3dc812d17f72420f6ea3bd3284c7b26cc65e356b08d42"
+  },
+  {
+    "key": "msi-b650",
+    "title": "MSI MAG B650 TOMAHAWK WIFI product specification",
+    "publisher": "MSI",
+    "url": "https://www.msi.com/Motherboard/MAG-B650-TOMAHAWK-WIFI/Specification",
+    "version": "web snapshot",
+    "parts": [
+      "mb-b650-tomahawk"
+    ],
+    "acquired_on": "2026-11-26",
+    "usage_terms": "Publisher material has no verified redistribution licence for this use. Independently worded technical facts only. Original page or PDF excluded.",
+    "sections": [
+      {
+        "heading": "CPU and Memory",
+        "content": "MSI MAG B650 TOMAHAWK WIFI uses socket AM5 and has four DDR5 slots with a listed maximum capacity of 256 GB.",
+        "page": null
+      },
+      {
+        "heading": "Storage",
+        "content": "MSI MAG B650 TOMAHAWK WIFI specifies three M.2 slots. Populating both M.2_3 and PCI_E2 on the MAG B650 TOMAHAWK WIFI reduces both to x2. The M.2_2 slot on the MSI MAG B650 TOMAHAWK WIFI is unavailable with Ryzen 8500 or 8300 series CPUs.",
+        "page": null
+      }
+    ],
+    "sha256": "923173a6d5903c84033cfc022c642c4be4190b9c132a121a5592c61167cbcfc8"
+  },
+  {
+    "key": "gskill-z5",
+    "title": "G.SKILL Trident Z5 Neo F5-6000J3038F16GX2-TZ5N specification",
+    "publisher": "G.SKILL",
+    "url": "https://www.gskill.com/specification/165/393/1661410171/F5-6000J3038F16GX2-TZ5N-Specification",
+    "version": "web snapshot",
+    "parts": [
+      "ram-ddr5-32gb-6000"
+    ],
+    "acquired_on": "2026-11-26",
+    "usage_terms": "Publisher material has no verified redistribution licence for this use. Independently worded technical facts only. Original page or PDF excluded.",
+    "sections": [
+      {
+        "heading": "Product Specification",
+        "content": "G.SKILL Trident Z5 Neo F5-6000J3038F16GX2-TZ5N contains two 16 GB DDR5 modules for 32 GB total. The Trident Z5 Neo 32 GB kit lists a default SPD speed of 4800 MT/s and a tested overclocking profile up to 6000 MT/s at 1.35 V. G.SKILL advises against mixing memory kits because it can cause instability.",
+        "page": null
+      }
+    ],
+    "sha256": "0eb06ba8d3a90ff709cddba54af582c1a55ff06cca4bdeb96fb3bf6509e482a1"
+  },
+  {
+    "key": "gskill-expo",
+    "title": "G.SKILL Trident Z5 Neo 32 GB AMD EXPO certification",
+    "publisher": "G.SKILL",
+    "url": "https://www.gskill.com/_upload/files/F5-6000J3038F16GX2-TZ5N.pdf",
+    "version": "Module revision 1.0",
+    "parts": [
+      "ram-ddr5-32gb-6000"
+    ],
+    "acquired_on": "2026-11-26",
+    "usage_terms": "Publisher material has no verified redistribution licence for this use. Independently worded technical facts only. Original page or PDF excluded.",
+    "sections": [
+      {
+        "heading": "General Module Information",
+        "content": "G.SKILL's EXPO certification identifies the F5-6000J3038F16GX2-TZ5N memory as two 16 GB unbuffered DIMMs with a JEDEC rating of DDR5-4800.",
+        "page": 1
+      }
+    ],
+    "sha256": "7d6f3abc466269b24ea5e2e633a5cd6b52f70a133767c7c40831cd5e26750d0a"
+  },
+  {
+    "key": "samsung-990-pro",
+    "title": "Samsung NVMe SSD 990 PRO datasheet",
+    "publisher": "Samsung",
+    "url": "https://download.semiconductor.samsung.com/resources/data-sheet/Samsung_NVMe_SSD_990_PRO_Datasheet_Rev.1.0_10129514049640.pdf",
+    "version": "Revision 1.0",
+    "parts": [
+      "samsung-990-pro-1tb"
+    ],
+    "acquired_on": "2026-11-26",
+    "usage_terms": "Publisher material has no verified redistribution licence for this use. Independently worded technical facts only. Original page or PDF excluded.",
+    "sections": [
+      {
+        "heading": "Technical Specifications",
+        "content": "The Samsung 990 PRO 1TB uses M.2 2280 and a PCIe 4.0 x4 interface with NVMe 2.0. Samsung rates the 990 PRO 1TB for sequential reads up to 7,450 MB/s and writes up to 6,900 MB/s.",
+        "page": 3
+      }
+    ],
+    "sha256": "04f24e8158b85a66566ee78a45df559b5f6fe061001ef85449c9a0431c3d3892"
+  },
+  {
+    "key": "samsung-9100-pro",
+    "title": "Samsung 9100 PRO 2 TB specifications",
+    "publisher": "Samsung",
+    "url": "https://www.samsung.com/us/memory-storage/nvme-ssd/9100-pro-nvme-ssd-sku-mz-vap2t0b-am/",
+    "version": "MZ-VAP2T0B/AM web snapshot",
+    "parts": [
+      "samsung-9100-pro-2tb"
+    ],
+    "acquired_on": "2026-11-26",
+    "usage_terms": "Publisher material has no verified redistribution licence for this use. Independently worded technical facts only. Original page or PDF excluded.",
+    "sections": [
+      {
+        "heading": "Specifications",
+        "content": "Samsung 9100 PRO 2 TB is an M.2 PCIe 5.0 NVMe SSD with sequential read and write ratings up to 14,800 MB/s and 13,400 MB/s respectively.",
+        "page": null
+      }
+    ],
+    "sha256": "0dff0316ce977059c03cf85746c6bae32c3995bdcbbbe86d4e40ca36d2c0bbb2"
+  },
+  {
+    "key": "corsair-rm850x",
+    "title": "Corsair RM850x 2024 power supply specifications",
+    "publisher": "Corsair",
+    "url": "https://www.corsair.com/us/en/p/psu/cp-9020270-na/rmx-series-rm850x-fully-modular-power-supply-cp-9020270-na",
+    "version": "CP-9020270-NA web snapshot",
+    "parts": [
+      "psu-850w-gold"
+    ],
+    "acquired_on": "2026-11-26",
+    "usage_terms": "Publisher material has no verified redistribution licence for this use. Independently worded technical facts only. Original page or PDF excluded.",
+    "sections": [
+      {
+        "heading": "RMx Series and Cabling",
+        "content": "Corsair RM850x 2024 provides 850 W and meets ATX 3.1. The RM850x 2024 includes a native 12V-2x6 GPU power cable and uses fully modular Type 4 connectors.",
+        "page": null
+      }
+    ],
+    "sha256": "56d1fa4cbe6382d8c9fef4e6331d6b0a809ab911bab4994c56cadbf5552c32bd"
+  },
+  {
+    "key": "corsair-rm750x",
+    "title": "Corsair RM750x 2024 power supply specifications",
+    "publisher": "Corsair",
+    "url": "https://www.corsair.com/uk/en/p/psu/cp-9020285-uk/rmx-series-rm750x-fully-modular-power-supply-uk-cp-9020285-uk",
+    "version": "CP-9020285-UK web snapshot",
+    "parts": [
+      "psu-750w-gold"
+    ],
+    "acquired_on": "2026-11-26",
+    "usage_terms": "Publisher material has no verified redistribution licence for this use. Independently worded technical facts only. Original page or PDF excluded.",
+    "sections": [
+      {
+        "heading": "RMx Series",
+        "content": "Corsair RM750x 2024 provides 750 W and meets ATX 3.1. The RM750x 2024 has modular Type 4 connectors and zero-RPM fan operation at low loads.",
+        "page": null
+      }
+    ],
+    "sha256": "d264ae968e8ede52a4a29420a2c7016219aa401f0ef336593cc7c22902b2c202"
+  },
+  {
+    "key": "nzxt-h7",
+    "title": "NZXT H7 Flow (2024) specifications",
+    "publisher": "NZXT",
+    "url": "https://support.nzxt.com/hc/en-us/articles/40379376386203-H7-Flow-2024-Specs",
+    "version": "2024 edition web snapshot",
+    "parts": [
+      "case-h7-flow"
+    ],
+    "acquired_on": "2026-11-26",
+    "usage_terms": "Publisher material has no verified redistribution licence for this use. Independently worded technical facts only. Original page or PDF excluded.",
+    "sections": [
+      {
+        "heading": "Clearance",
+        "content": "NZXT H7 Flow (2024) lists up to 410 mm GPU length, 185 mm CPU cooler height and 200 mm PSU length.",
+        "page": null
+      }
+    ],
+    "sha256": "f2f8c02670595cb179fff2e0026bcbad60d1f652f42039d6a3d54ed8ccec8892"
+  },
+  {
+    "key": "fractal-meshify",
+    "title": "Fractal Design Meshify 2 Compact support",
+    "publisher": "Fractal Design",
+    "url": "https://support.fractal-design.com/support/solutions/articles/4000174759-meshify-2-compact",
+    "version": "2023-08-22 revision",
+    "parts": [
+      "case-meshify-2"
+    ],
+    "acquired_on": "2026-11-26",
+    "usage_terms": "Publisher material has no verified redistribution licence for this use. Independently worded technical facts only. Original page or PDF excluded.",
+    "sections": [
+      {
+        "heading": "Frequently asked questions",
+        "content": "Fractal Meshify 2 Compact GPU clearance is 341 mm with the stock front fan and 360 mm with no front fan. Fractal limits motherboard component height to 40 mm when installing a top radiator in the Meshify 2 Compact.",
+        "page": null
+      }
+    ],
+    "sha256": "bb25872298cde64c4bd0d83c6410ab044740663e6d3343f79c53e5de8148fd60"
+  }
+]

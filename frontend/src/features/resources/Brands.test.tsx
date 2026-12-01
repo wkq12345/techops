@@ -55,13 +55,30 @@ it('blocks deletion of used brands and confirms unused brand deletion', async ()
   await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
 })
 
-it('searches brands and paginates the listing', async () => {
-  const get = vi.spyOn(apiClient, 'get').mockResolvedValue({ data: { data: rows, next_page_url: '/api/v1/brands?page=2', current_page: 1, last_page: 2, total: 4 } } as never)
+it('searches brands, opens numbered pages, and jumps to a typed page', async () => {
+  const get = vi.spyOn(apiClient, 'get').mockImplementation(async (_url, config) => ({
+    data: { data: rows, current_page: (config?.params as { page?: number } | undefined)?.page, last_page: 12, total: 350 },
+  }) as never)
   workspace()
   fireEvent.change(screen.getByLabelText('Search brands'), { target: { value: 'AMD' } })
-  await waitFor(() => expect(get).toHaveBeenCalledWith('/api/v1/brands', { params: { search: 'AMD', page: 1, per_page: 30, sort_by: 'id', sort_direction: 'desc' } }))
-  fireEvent.click(await screen.findByRole('button', { name: 'Next' }))
-  await waitFor(() => expect(get).toHaveBeenCalledWith('/api/v1/brands', { params: { search: 'AMD', page: 2, per_page: 30, sort_by: 'id', sort_direction: 'desc' } }))
+  const requested = (page: number, pageSize = 25) => expect(get).toHaveBeenCalledWith('/api/v1/brands', {
+    params: { search: 'AMD', page, per_page: pageSize, sort_by: 'id', sort_direction: 'desc' },
+  })
+  await waitFor(() => requested(1))
+  fireEvent.click(await screen.findByRole('button', { name: 'Page 3' }))
+  await waitFor(() => requested(3))
+  const jump = await screen.findByRole('spinbutton', { name: 'Go to page' })
+  fireEvent.change(jump, { target: { value: '9' } })
+  fireEvent.click(screen.getByRole('button', { name: 'Go' }))
+  await waitFor(() => requested(9))
+  await waitFor(() => expect(screen.getByRole('button', { name: 'Page 9' })).toHaveAttribute('aria-current', 'page'))
+  fireEvent.click(screen.getByRole('button', { name: 'Next' }))
+  await waitFor(() => requested(10))
+  const size = screen.getByRole('combobox', { name: 'Rows per page' })
+  expect(Array.from(size.querySelectorAll('option'), option => option.value)).toEqual(['25', '50', '100'])
+  fireEvent.change(size, { target: { value: '100' } })
+  await waitFor(() => requested(1, 100))
+  expect(size).toHaveValue('100')
 })
 
 it('loads all brand choice pages for product forms', async () => {

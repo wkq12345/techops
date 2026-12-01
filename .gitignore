@@ -11,3 +11,4 @@ deploy/k8s/.local/
 /backups/
 *.dump
 *.backup
+.env.dev

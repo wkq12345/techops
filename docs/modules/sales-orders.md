@@ -6,10 +6,12 @@ Purpose: reserve stock and complete sales at /modules/sales-orders.
 
 ## Workflow
 
-1. Select a customer or walk-in.
-2. Each line selects category, product, warehouse, child location and quantity; serialized lines also select a unit. Non-stock services need no physical location.
+1. Open the create-order dialog and select a customer or keep Walk-in customer.
+2. Use the lookup above the item grid to scan a barcode that matches a SKU, search by SKU or product name, or browse active products. Press Enter on an exact SKU match to add the item. Select the warehouse, inventory location and quantity on each line. Serialized items also require a unit. Non-stock services need no physical location.
 3. Save: backend reads selling prices, calculates totals and creates a confirmed order with reservations.
 4. Complete: consume stock, record full payment, issue a paid invoice and eligible warranties in one transaction.
+
+The dialog displays unit prices and line subtotals in the item grid. Order notes and estimated totals sit together below the grid.
 
 The frontend converts displayed tax percentage into the fractional tax_rate expected by the service. Client totals/prices are not authoritative. Repeated lines must collectively fit available stock.
 

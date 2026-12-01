@@ -4,22 +4,22 @@ import { useCatalog } from './workflow-utils'
 import { useCurrentUser } from '../auth/use-current-user'
 import { useEffect } from 'react'
 
-export function WarehousePicker({ value, onChange, disabled = false, required = true, label = 'Warehouse' }: {
-  value: string; onChange: (value: string) => void; disabled?: boolean; required?: boolean; label?: string
+export function WarehousePicker({ value, onChange, disabled = false, required = true, label = 'Warehouse', rememberSelection = true }: {
+  value: string; onChange: (value: string) => void; disabled?: boolean; required?: boolean; label?: string; rememberSelection?: boolean
 }) {
   const warehouses = useCatalog('warehouses')
   const { data: user } = useCurrentUser()
   const preferenceKey = `techops:default-warehouse:${user?.id ?? 'guest'}`
   useEffect(() => {
-    if (value || disabled || !required || !warehouses.data?.length) return
+    if (!rememberSelection || value || disabled || !required || !warehouses.data?.length) return
     const active = warehouses.data.filter(row => row.status === 'active')
     const saved = typeof localStorage === 'undefined' ? '' : localStorage.getItem(preferenceKey) ?? ''
     const preferred = active.find(row => String(row.id) === saved)
     if (preferred) onChange(String(preferred.id))
     else if (active.length === 1) onChange(String(active[0].id))
-  }, [value, disabled, required, warehouses.data, preferenceKey, onChange])
+  }, [value, disabled, required, warehouses.data, preferenceKey, onChange, rememberSelection])
   const select = (warehouseId: string) => {
-    if (warehouseId && typeof localStorage !== 'undefined') localStorage.setItem(preferenceKey, warehouseId)
+    if (rememberSelection && warehouseId && typeof localStorage !== 'undefined') localStorage.setItem(preferenceKey, warehouseId)
     onChange(warehouseId)
   }
   return <div className="product-picker">

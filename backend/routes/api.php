@@ -1,15 +1,21 @@
 <?php
 
 use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\AiStatusController;
 use App\Http\Controllers\Api\V1\DomainResourceController;
+use App\Http\Controllers\Api\V1\HardwareSearchController;
+use App\Http\Controllers\Api\V1\HardwareCatalogueController;
+use App\Http\Controllers\Api\V1\HardwareCompatibilityController;
 use App\Http\Controllers\Api\V1\InventoryController;
 use App\Http\Controllers\Api\V1\NotificationController;
+use App\Http\Controllers\Api\V1\PcBuildAgentController;
 use App\Http\Controllers\Api\V1\PcBuildController;
 use App\Http\Controllers\Api\V1\PurchaseOrderController;
 use App\Http\Controllers\Api\V1\RepairController;
 use App\Http\Controllers\Api\V1\ReportController;
 use App\Http\Controllers\Api\V1\ReturnController;
 use App\Http\Controllers\Api\V1\SalesOrderController;
+use App\Http\Controllers\Api\V1\TechnicalAssistantController;
 use App\Http\Controllers\Api\V1\UserManagementController;
 use Illuminate\Support\Facades\Route;
 
@@ -26,6 +32,17 @@ Route::prefix('v1/auth')->group(function (): void {
 });
 
 Route::prefix('v1')->middleware('auth:sanctum')->group(function (): void {
+    Route::post('technical-assistant', TechnicalAssistantController::class)
+        ->middleware(['can:products.view', 'throttle:8,1']);
+    Route::post('hardware-search', HardwareSearchController::class)
+        ->middleware(['can:products.view', 'throttle:60,1']);
+    Route::get('hardware-catalogue', [HardwareCatalogueController::class, 'index'])->middleware('can:products.view');
+    Route::get('hardware-catalogue/{hardware}', [HardwareCatalogueController::class, 'show'])->whereNumber('hardware')->middleware('can:products.view');
+    Route::get('ai-status', AiStatusController::class)->middleware(['can:users.manage', 'throttle:15,1']);
+    Route::get('products/{product}/hardware-mapping', [HardwareCatalogueController::class, 'mapping'])
+        ->middleware(['can:products.view', 'can:products.update']);
+    Route::put('products/{product}/hardware-mapping', [HardwareCatalogueController::class, 'map'])
+        ->middleware(['can:products.view', 'can:products.update']);
     Route::apiResource('users', UserManagementController::class)->parameters(['users' => 'id'])->middleware('can:users.manage');
     Route::get('inventory', [InventoryController::class, 'index'])->middleware('can:inventory.view');
     Route::get('inventory/replenishment-suggestions', [InventoryController::class, 'replenishmentSuggestions'])->middleware('can:inventory.view');
@@ -51,6 +68,18 @@ Route::prefix('v1')->middleware('auth:sanctum')->group(function (): void {
     Route::post('purchase-orders', [PurchaseOrderController::class, 'store'])->middleware('can:purchases.create');
     Route::post('purchase-orders/{purchaseOrder}/approve', [PurchaseOrderController::class, 'approve'])->middleware('can:purchases.approve');
     Route::post('purchase-orders/{purchaseOrder}/receive', [PurchaseOrderController::class, 'receive'])->middleware('can:purchases.create');
+
+    Route::prefix('hardware-compatibility')->middleware(['can:sales.create', 'can:products.view', 'throttle:30,1'])->group(function (): void {
+        Route::get('options', [HardwareCompatibilityController::class, 'options']);
+        Route::get('coverage', [HardwareCompatibilityController::class, 'coverage']);
+        Route::post('validate', [HardwareCompatibilityController::class, 'validateBuild']);
+        Route::post('alternatives', [HardwareCompatibilityController::class, 'alternatives']);
+    });
+
+    Route::prefix('pc-build-agent')->middleware(['can:sales.create', 'can:products.view', 'can:inventory.view', 'throttle:12,1'])->group(function (): void {
+        Route::post('intake', [PcBuildAgentController::class, 'intake']);
+        Route::post('plan', [PcBuildAgentController::class, 'plan']);
+    });
 
     Route::get('pc-builds', [PcBuildController::class, 'index'])->middleware('can:sales.create');
     Route::get('pc-builds/{pcBuild}', [PcBuildController::class, 'show'])->middleware('can:sales.create');

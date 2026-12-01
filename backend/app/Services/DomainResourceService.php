@@ -108,13 +108,7 @@ class DomainResourceService
         }
         if ($resource === 'products') {
             if (isset($filters['category_id'])) {
-                $ids = [(int) $filters['category_id']];
-                $frontier = $ids;
-                while ($frontier) {
-                    $frontier = Category::query()->whereIn('parent_id', $frontier)->whereNotIn('id', $ids)->pluck('id')->all();
-                    $ids = array_merge($ids, $frontier);
-                }
-                $query->whereIn('category_id', $ids);
+                $query->whereIn('category_id', Category::subtreeIds((int) $filters['category_id']));
             }
             if (isset($filters['status'])) {
                 $query->where('status', $filters['status']);

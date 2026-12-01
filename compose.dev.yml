@@ -1,0 +1,58 @@
+name: techops-dev
+services:
+  postgres:
+    image: pgvector/pgvector:0.8.7-pg18
+    environment:
+      POSTGRES_DB: techops_dev
+      POSTGRES_USER: techops_dev
+      POSTGRES_PASSWORD: ${DEV_DB_PASSWORD:?Set DEV_DB_PASSWORD in .env.dev}
+    ports:
+      - "127.0.0.1:5434:5432"
+    volumes:
+      - primary-postgres:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "techops_dev", "-d", "techops_dev"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:7.4-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no", "--maxmemory", "128mb", "--maxmemory-policy", "noeviction"]
+    ports:
+      - "127.0.0.1:${DEV_REDIS_PORT:-6379}:6379"
+    tmpfs: /data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  hardware-ai:
+    image: techops-dev-hardware-ai
+    build:
+      context: ./hardware-ai
+      target: rag
+    environment:
+      HARDWARE_DATABASE_URL: postgresql+psycopg://techops_dev:${DEV_DB_PASSWORD}@postgres:5432/techops_dev
+      HARDWARE_API_TOKEN: ${DEV_AI_TOKEN}
+      HARDWARE_SEARCH_ENABLED: "1"
+      HARDWARE_RAG_ENABLED: "1"
+      HARDWARE_BUILD_AGENT_ENABLED: "1"
+      HARDWARE_RAG_PROVIDER: ${HARDWARE_RAG_PROVIDER:-ollama}
+      HARDWARE_RAG_OLLAMA_URL: http://host.docker.internal:11434
+      HARDWARE_RAG_OLLAMA_MODEL: qwen3:1.7b
+      HARDWARE_RAG_OLLAMA_GPU_LAYERS: "${HARDWARE_RAG_OLLAMA_GPU_LAYERS:-0}"
+    ports:
+      - "127.0.0.1:18080:8080"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import os, urllib.request as u; r=u.Request('http://127.0.0.1:8080/health',headers={'Authorization':'Bearer '+os.environ['HARDWARE_API_TOKEN']}); u.urlopen(r,timeout=4).close()"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  primary-postgres:

@@ -7,6 +7,11 @@ frontend/backend architecture, database relationships, API permissions and
 development/deployment operations. Update the relevant guide whenever its module
 changes.
 
+The optional local hardware catalogue has a dedicated setup and API guide.
+[Hardware catalogue](docs/modules/hardware-catalogue.md)
+
+Semantic and hybrid hardware search run in the standard local development stack. [Hardware search setup and benchmark](docs/modules/hardware-search.md)
+
 TechOps is a production-style computer retail, repair, and custom-build management system. It includes authenticated operations for master data, inventory, serialized stock, sales, repairs, purchasing, PC builds, compatibility checks, warranties, returns, audit history, notifications, and reporting.
 
 ## Applications
@@ -24,88 +29,10 @@ It does not replace the Windows or Docker Compose workflows below.
 
 ## Local setup
 
-1. Start the complete stack:
+Run React and Laravel on Windows and PostgreSQL, Redis, and hardware AI in the local Compose project.
+[Daily startup and private configuration](docs/modules/development-environment.md)
 
-   ```bash
-   docker compose up -d --build
-   ```
-
-For host-based development, start only PostgreSQL and run both applications locally:
-
-   ```bash
-   cd backend
-   Copy-Item .env.example .env
-   php artisan key:generate
-   php artisan migrate --seed
-   php artisan serve
-   ```
-
-3. Configure and start the frontend in a second terminal:
-
-   ```bash
-   cd frontend
-   Copy-Item .env.example .env
-   npm install
-   npm run dev
-   ```
-
-The seeded development administrator is `admin@techops.local` with password `ChangeMe123!`. Change these values through `ADMIN_EMAIL` and `ADMIN_PASSWORD` before seeding any shared environment.
-
-## Redis operations cache
-
-Redis caches dashboard summaries for 30 seconds and category/brand API lists for
-5 minutes. Catalog changes invalidate every cached page after the database
-transaction commits. Product changes also invalidate these lists so product counts
-stay current. Search, sorting, numbered pages and cursor selectors keep separate
-cache entries. Database connection identity separates local and Docker data.
-
-For the current Windows PostgreSQL setup, keep the existing `DB_*` settings and
-start only the Redis container from the project root:
-
-```powershell
-docker compose up -d redis
-docker compose exec redis redis-cli ping
-cd backend
-composer install
-php artisan config:clear
-php artisan serve
-```
-
-The ping should return `PONG`. Redis is exposed only on `127.0.0.1:6379`.
-TechOps uses the native PhpRedis extension (6.3 or newer). Docker installs it in
-the backend image. For Windows PHP, download the matching DLL from
-[the official PHP extension builds](https://pecl.php.net/package/redis/6.3.0/windows),
-matching PHP major/minor version, thread safety, architecture and compiler.
-Copy `php_redis.dll` into PHP's extension directory and enable `extension=redis`
-in the `php.ini` shown by `php --ini`. Restart the Laravel server after enabling it.
-Verify the extension with `php --ri redis` before running `composer install`.
-Local `.env` settings are:
-
-```dotenv
-OPERATIONS_CACHE_STORE=redis
-OPERATIONS_DASHBOARD_TTL=30
-OPERATIONS_CATALOG_TTL=300
-REDIS_CLIENT=phpredis
-REDIS_HOST=127.0.0.1
-REDIS_PORT=6379
-```
-
-The full Docker stack sets `REDIS_HOST=redis` for its backend and scheduler.
-Rebuild the backend image after installing the new dependency before using that
-stack. Windows PostgreSQL and Docker PostgreSQL remain separate databases.
-
-Sessions, queues and the default Laravel cache remain database-backed. Redis only
-holds replaceable cache data; its container has no persistent business data.
-If Redis is unavailable, these endpoints query PostgreSQL directly. If an
-invalidation cannot reach Redis, existing catalog entries expire within 5 minutes.
-Set `OPERATIONS_CACHE_STORE=array` to disable caching between requests, then clear
-Laravel's configuration cache and restart the backend.
-
-To inspect keys after loading the dashboard or category/brand lists:
-
-```powershell
-docker compose exec redis redis-cli --scan --pattern '*operations:v1:*'
-```
+[Redis caching, coordination and learning roadmap](docs/modules/redis-development.md)
 
 ## Staff authentication
 
@@ -117,7 +44,7 @@ Create staff accounts from the backend directory:
 php artisan techops:create-user staff@company.com --role=sales-staff
 ```
 
-For Docker, use `docker compose exec backend php artisan techops:create-user staff@company.com --role=sales-staff`. The command prompts for a name and a hidden password twice. It refuses to overwrite an existing account. Supported seeded roles are `super-admin`, `manager`, `sales-staff`, `technician`, `warehouse-staff`, and `purchasing-staff`.
+The command prompts for a name and a hidden password twice. It refuses to overwrite an existing account. Supported seeded roles are `super-admin`, `manager`, `sales-staff`, `technician`, `warehouse-staff`, and `purchasing-staff`.
 
 Open the account avatar in the application bar to change your password. New passwords require at least 12 characters. Changing a password rotates the remember token and invalidates other established browser sessions through Sanctum's password-hash check. Logout and session expiry clear cached operational data. Seeding again preserves an existing administrator's password.
 
