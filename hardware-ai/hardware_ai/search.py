@@ -42,6 +42,8 @@ class SearchFilters(BaseModel):
     manufacturer: Annotated[str, Field(min_length=1, max_length=80)] | None = None
     socket: Annotated[str, Field(min_length=1, max_length=32)] | None = None
     memory_type: Annotated[str, Field(min_length=1, max_length=32)] | None = None
+    source_key: Annotated[str, Field(min_length=1, max_length=80)] | None = None
+    source_version: Annotated[str, Field(min_length=1, max_length=40)] | None = None
     specs: list[SpecRange] = Field(default_factory=list, max_length=8)
 
 
@@ -88,11 +90,11 @@ def rank_fusion(lexical: list[int], vector: list[int], k: int = 60) -> dict[int,
     return dict(scores)
 
 
-def candidate_query(request: SearchRequest, vector: str | None):
+def candidate_query(request: SearchRequest, vector: str | None, *, model_phrases=True):
     filters = request.filters
     predicates = []
     params = {
-        "exact": identity(request.query), "terms": keyword_terms(request.query) if request.mode != "semantic" else "",
+        "exact": identity(request.query), "phrase": " " + " ".join(re.findall(r"[a-z0-9]+", request.query.lower())) + " ", "terms": keyword_terms(request.query) if request.mode != "semantic" else "",
         "query_vector": vector, "model": MODEL_ID, "revision": MODEL_REVISION,
         "eligible_ids": request.eligible_ids, "exact_ids": request.exact_ids,
         "text_fields": list(FIELDS), "category_labels": json.dumps(CATEGORY_LABELS),
@@ -101,12 +103,13 @@ def candidate_query(request: SearchRequest, vector: str | None):
         predicates.append("c.id = ANY(CAST(:eligible_ids AS bigint[]))")
     for field, expression in (
         ("category", "c.category"), ("manufacturer", "lower(c.vendor)"),
+        ("source_key", "s.source_key"), ("source_version", "s.version"),
         ("socket", "c.specifications->>'socket'"), ("memory_type", "c.specifications->>'ram_type'"),
     ):
         value = getattr(filters, field)
         if value is not None:
             predicates.append(f"({expression}) = :{field}")
-            params[field] = value if field == "category" else value.lower() if field == "manufacturer" else identity(value).upper()
+            params[field] = value if field == "category" else value.lower() if field == "manufacturer" else identity(value).upper() if field in {"socket", "memory_type"} else value
     for index, spec in enumerate(filters.specs):
         field_param = f"field_{index}"
         params[field_param] = spec.field
@@ -120,6 +123,11 @@ def candidate_query(request: SearchRequest, vector: str | None):
     where = " AND ".join(predicates) if predicates else "true"
     vector_score = """CASE WHEN e.model_id = :model AND e.model_revision = :revision
         THEN 1 - (e.embedding <=> CAST(:query_vector AS vector)) END""" if vector is not None else "NULL"
+    phrase_match = """
+        OR (c.model ~ '[0-9]' AND c.model ~ '[A-Za-z]'
+            AND length(c.model) >= 5
+            AND strpos(:phrase, ' ' || trim(regexp_replace(lower(c.model), '[^a-z0-9]+', ' ', 'g')) || ' ') > 0)
+    """ if model_phrases else ""
     # Only bound values contain client inputs. The clauses above select known fields
     # and fixed operators. A read-only transaction keeps all ranking inputs coherent.
     return text(f"""
@@ -140,6 +148,7 @@ def candidate_query(request: SearchRequest, vector: str | None):
                        regexp_replace(lower(c.vendor || ' ' || c.model), '[^a-z0-9]', '', 'g'),
                        regexp_replace(lower(coalesce(c.specifications->'length_identity'->>'part_number','')), '[^a-z0-9]', '', 'g')
                    ]))
+                   {phrase_match}
                ) AS exact_match,
                CASE WHEN :terms <> '' THEN ts_rank(
                    setweight(to_tsvector('simple', c.model || ' ' || c.vendor || ' ' || c.external_id),'A') ||
@@ -155,9 +164,9 @@ def candidate_query(request: SearchRequest, vector: str | None):
     """), params
 
 
-def retrieve(engine, request: SearchRequest, encoder) -> list[SearchResult]:
+def retrieve(engine, request: SearchRequest, encoder, *, model_phrases=True) -> list[SearchResult]:
     vector = vector_literal(encoder.encode([request.query])[0]) if request.mode != "keyword" else None
-    statement, params = candidate_query(request, vector)
+    statement, params = candidate_query(request, vector, model_phrases=model_phrases)
     with engine.begin() as connection:
         connection.execute(text("SET TRANSACTION READ ONLY"))
         connection.execute(text("SET LOCAL statement_timeout = '3000ms'"))

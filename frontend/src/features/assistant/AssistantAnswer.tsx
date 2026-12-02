@@ -1,6 +1,3 @@
-import { apiClient } from '../../services/api-client'
-import type { Context } from './assistant-categories'
-
 interface Source {
   id: number; title: string; publisher: string; url: string; version: string; heading: string; page: number | null
   content?: string
@@ -11,11 +8,7 @@ export interface Answer {
   status: 'answered' | 'retrieval_only' | 'insufficient_evidence' | 'provider_unavailable'
   claims: Array<{ text: string; citation: Source }>
   sources: Source[]
-}
-
-export async function ask(question: string, context: Context['record'], signal: AbortSignal) {
-  return (await apiClient.post<{ data: Answer }>('/api/v1/technical-assistant',
-    { question, ...(context ? { context } : {}) }, { timeout: 140_000, signal })).data.data
+  reason?: string
 }
 
 export function answerText(answer: Answer) {
@@ -37,7 +30,12 @@ export function AssistantAnswer({ answer, repair }: { answer: Answer; repair: bo
   return <>
     {repair && <p className="alert alert-warning">Reference guidance. Confirm findings independently before updating the repair ticket.</p>}
     {answer.status === 'retrieval_only' ? <>
-      <p role="status">Answer generation is unavailable. These sources may help.</p>
+      <p role="status">{answer.reason === 'compatibility_check_required'
+        ? 'Use Compatibility Check with the exact components for a decision. These sources provide technical context.'
+        : answer.reason === 'insufficient_claim_coverage' ? 'The retrieved sources do not cover every part of the question.'
+          : answer.reason === 'conflicting_sources' ? 'The retrieved sources disagree. Review the model and source versions.'
+            : answer.reason === 'citation_validation_failed' ? 'The proposed answer could not be verified. Review these sources.'
+              : 'Answer generation is unavailable. These sources may help.'}</p>
       <ul className="ai-assist-results">{answer.sources.map(source => <li key={source.id} className="ai-assist-card">
         <SourceLink source={source} /><p>{source.content}</p>
       </li>)}</ul>

@@ -29,12 +29,14 @@ class HardwareSearchController
             'query' => ['required', 'string', 'max:300'],
             'mode' => ['sometimes', Rule::in(['keyword', 'semantic', 'hybrid'])],
             'limit' => ['sometimes', 'integer', 'between:1,50'],
-            'filters' => ['sometimes', 'array:category,manufacturer,socket,memory_type,specs,min_price,max_price,in_stock,status,product_type,brand_id,business_category_id'],
+            'filters' => ['sometimes', 'array:category,manufacturer,socket,memory_type,source_key,source_version,specs,min_price,max_price,in_stock,status,product_type,brand_id,business_category_id'],
             'filters.category' => ['sometimes', Rule::in(self::CATEGORIES)],
             'filters.brand_id' => ['sometimes', 'integer', 'exists:brands,id'],
             'filters.business_category_id' => ['sometimes', 'integer', 'exists:categories,id'],
             'filters.manufacturer' => ['sometimes', 'required', 'string', 'max:80'],
             'filters.socket' => ['sometimes', 'required', 'string', 'max:32'],
+            'filters.source_key' => ['sometimes', 'required', 'string', 'max:80'],
+            'filters.source_version' => ['sometimes', 'required', 'string', 'max:40'],
             'filters.memory_type' => ['sometimes', 'required', 'string', 'max:32'],
             'filters.specs' => ['sometimes', 'array', 'list', 'max:8'],
             'filters.specs.*' => ['required', 'array:field,minimum,maximum'],
@@ -82,6 +84,7 @@ class HardwareSearchController
         }
 
         $safe = [];
+        $seen = [];
         foreach (array_slice($results, 0, $payload['limit']) as $result) {
             if (! is_array($result)) {
                 return $this->unavailable();
@@ -91,6 +94,10 @@ class HardwareSearchController
                 || ! in_array($result['category'] ?? null, self::CATEGORIES, true)) {
                 return $this->unavailable();
             }
+            if (isset($seen[$id])) {
+                continue;
+            }
+            $seen[$id] = true;
             $offer = $offers->get($id)?->first();
             if ($business && ! $offer) {
                 continue;

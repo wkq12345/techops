@@ -29,7 +29,7 @@ def migrated_database(tmp_path_factory):
         "CACHE_STORE": "array", "SESSION_DRIVER": "array", "QUEUE_CONNECTION": "sync",
     }
     subprocess.run(["php", "artisan", "migrate", "--no-interaction", "--database=sqlite"],
-                   cwd=backend, env=env, check=True, capture_output=True, text=True)
+                   cwd=backend, env=env, stdin=subprocess.DEVNULL, check=True, capture_output=True, text=True)
     return database
 
 

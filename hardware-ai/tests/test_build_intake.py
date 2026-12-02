@@ -31,6 +31,17 @@ def test_unsubstantiated_budget_and_product_id_require_review():
     assert data.max_budget is None and data.retained_ids == [] and data.clarification
 
 
+def test_grounded_capacity_and_component_priority_override_proposals():
+    data = check_grounding(Requirements(min_ram_gb=128, currency="USD"),
+                           "Gaming under RM 3.5k, 1.5 TB SSD and 16 GB of RAM; only use in-stock parts. "
+                           "Require AMD processor; prefer NVIDIA GPU; retain product id 42.")
+    assert (data.max_budget, data.currency, data.min_storage_gb, data.min_ram_gb) == (3500, "MYR", 1500, 16)
+    assert data.retained_ids == [42] and data.in_stock
+    assert [(rule.category, rule.name, rule.required) for rule in data.manufacturers] == [
+        ("cpu", "AMD", True), ("gpu", "NVIDIA", False),
+    ]
+
+
 def test_unstated_usage_and_stock_policy_require_confirmation():
     without_usage = check_grounding(Requirements(usage="gaming"), "RM 5500, in stock only.")
     without_stock = check_grounding(Requirements(usage="workstation", in_stock=True), "A workstation under RM 6000.")

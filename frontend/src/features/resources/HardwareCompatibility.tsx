@@ -5,6 +5,7 @@ import { Button } from '../../components/ui/Button'
 import { Field } from '../../components/ui/Field'
 import { StatusBadge } from '../../components/ui/StatusBadge'
 import { apiClient } from '../../services/api-client'
+import { runTool } from '../assistant/tool-client'
 import { getFormError } from '../auth/form-error'
 import { optionLabel, useCatalog } from './workflow-utils'
 
@@ -51,7 +52,9 @@ function OfferDetails({ item }: { item: Item }) {
     : item.product_id ? 'Unmapped business product' : 'Catalogue reference'}</>
 }
 
-export function HardwareCompatibility({ stockAllowed, initial, onApply }: {
+export function HardwareCompatibility({ stockAllowed, initial, onApply, onValidated, orchestrated = false }: {
+  orchestrated?: boolean
+  onValidated?: (items: ComponentSelection[]) => void
   stockAllowed: boolean; initial?: ComponentSelection[]; onApply?: (components: ComponentSelection[]) => void
 }) {
   const [lines, setLines] = useState<Line[]>(() => initial?.length ? initial.map((line, index) => ({
@@ -78,11 +81,17 @@ export function HardwareCompatibility({ stockAllowed, initial, onApply }: {
     })),
     bios_version: bios || null, scope,
   })
-  const validation = useMutation({ mutationFn: async () => (await apiClient.post<{ data: Result }>(`${root}/validate`, payload())).data.data, onSuccess: setResult })
+  const validation = useMutation({ mutationFn: async () => orchestrated ? runTool<Result>('validate_compatibility', payload()) : (await apiClient.post<{ data: Result }>(`${root}/validate`, payload())).data.data, onSuccess: result => {
+    setResult(result)
+    onValidated?.(payload().items.filter(item => 'product_id' in item).map(item => ({
+      product_id: item.product_id!, category: item.category, quantity: item.quantity,
+    })))
+  } })
   const recommend = useMutation({
-    mutationFn: async () => (await apiClient.post<{ data: Alternative[] }>(`${root}/alternatives`, {
-      ...payload(), replace_index: lines.findIndex(line => String(line.id) === replaceId), in_stock: stockAllowed && inStock, max_budget: budget === '' ? null : Number(budget),
-    })).data.data,
+    mutationFn: async () => {
+      const args = { ...payload(), replace_index: lines.findIndex(line => String(line.id) === replaceId), in_stock: stockAllowed && inStock, max_budget: budget === '' ? null : Number(budget) }
+      return orchestrated ? runTool<Alternative[]>('find_alternatives', args) : (await apiClient.post<{ data: Alternative[] }>(`${root}/alternatives`, args)).data.data
+    },
     onSuccess: setAlternatives,
   })
   const ready = lines.length > 0 && lines.every(line => line.value && Number.isInteger(line.quantity) && line.quantity >= 1 && line.quantity <= 24)

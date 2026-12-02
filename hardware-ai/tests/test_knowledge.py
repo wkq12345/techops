@@ -101,9 +101,9 @@ def test_document_chunk_tokenizer_preserves_metadata_and_deduplicates():
 
 @pytest.mark.parametrize("id,quote,status", [
     (1, "Ryzen 5 9600X uses socket AM5 and supports DDR5.", "answered"),
-    (2, "Ryzen 5 9600X uses socket AM5 and supports DDR5.", "insufficient_evidence"),
-    (1, "Ryzen 5 9600X uses socket AM4 and supports DDR4.", "insufficient_evidence"),
-    (1, "uses socket AM5 and supports DDR5.", "insufficient_evidence"),
+    (2, "Ryzen 5 9600X uses socket AM5 and supports DDR5.", "retrieval_only"),
+    (1, "Ryzen 5 9600X uses socket AM4 and supports DDR4.", "retrieval_only"),
+    (1, "uses socket AM5 and supports DDR5.", "retrieval_only"),
 ])
 def test_citations_require_complete_supported_quotes(id, quote, status):
     provider = Mock()
@@ -158,6 +158,10 @@ def test_real_document_embeddings_and_hard_filters():
         assert result and result[0].source_key == "samsung-990-pro"
         assert all(row.publisher == "Samsung" for row in result)
         assert any(row.page == 3 for row in result)
+        scoped = retrieve_documents(engine, DocumentQuery(question="990 PRO NVMe version", mode=mode,
+                                                           source_key=result[0].source_key, publisher="Samsung",
+                                                           version=result[0].version), encoder)
+        assert scoped and all(row.version == result[0].version and row.source_key == result[0].source_key for row in scoped)
         chosen = next(part["id"] for part in result[0].related_hardware)
         exact = retrieve_documents(engine, DocumentQuery(question="990 PRO sequential read",
                                                           hardware_id=chosen, mode=mode), encoder)

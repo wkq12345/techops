@@ -27,6 +27,11 @@ def test_real_model_and_exact_pgvector_search():
         for mode in ["keyword", "semantic", "hybrid"]:
             result = retrieve(engine, SearchRequest(query="Ryzen 5 9600X", mode=mode), encoder)
             assert result[0].external_id == "cpu-r5-9600x"
+            phrased = retrieve(engine, SearchRequest(query="Show me the Ryzen 5 9600X CPU please", mode=mode,
+                                                      filters={"source_key": "techfuelhq-pc-builder-parts", "source_version": "2.3.0"}), encoder)
+            assert phrased[0].external_id == "cpu-r5-9600x" and phrased[0].exact_match
+            assert not retrieve(engine, SearchRequest(query="Ryzen 5 9600X", mode=mode,
+                                                       filters={"source_version": "0.0.0"}), encoder)
             assert retrieve(engine, SearchRequest(query="GPU", mode=mode, eligible_ids=[]), encoder) == []
             result = retrieve(engine, SearchRequest(
                 query="GPU graphics card", mode=mode, filters={

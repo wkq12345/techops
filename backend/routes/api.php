@@ -2,6 +2,8 @@
 
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\AiStatusController;
+use App\Http\Controllers\Api\V1\AiConversationController;
+use App\Http\Controllers\Api\V1\AiToolController;
 use App\Http\Controllers\Api\V1\DomainResourceController;
 use App\Http\Controllers\Api\V1\HardwareSearchController;
 use App\Http\Controllers\Api\V1\HardwareCatalogueController;
@@ -32,6 +34,16 @@ Route::prefix('v1/auth')->group(function (): void {
 });
 
 Route::prefix('v1')->middleware('auth:sanctum')->group(function (): void {
+    Route::post('ai-tools/execute', AiToolController::class)
+        ->middleware(['can:products.view', 'throttle:60,1']);
+    Route::middleware(['can:products.view', 'throttle:90,1'])->group(function (): void {
+        Route::get('ai-conversations', [AiConversationController::class, 'index']);
+        Route::post('ai-conversations', [AiConversationController::class, 'store']);
+        Route::get('ai-conversations/{conversation}', [AiConversationController::class, 'show'])->whereNumber('conversation');
+        Route::patch('ai-conversations/{conversation}', [AiConversationController::class, 'update'])->whereNumber('conversation');
+        Route::delete('ai-conversations/{conversation}', [AiConversationController::class, 'destroy'])->whereNumber('conversation');
+        Route::post('ai-conversations/{conversation}/messages', [AiConversationController::class, 'append'])->whereNumber('conversation');
+    });
     Route::post('technical-assistant', TechnicalAssistantController::class)
         ->middleware(['can:products.view', 'throttle:8,1']);
     Route::post('hardware-search', HardwareSearchController::class)
