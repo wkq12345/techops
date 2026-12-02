@@ -18,10 +18,12 @@ The initial category follows the page, and the category selector preserves earli
 ## Frontend architecture
 
 - `AiAssistProvider` wraps the authenticated shell and keys the assistant by staff user ID. `AiAssistButton` uses the shared button component. The drawer owns the composer, category and task selection, conversation state, resize and request cancellation.
-- The session retains up to 20 turns in memory, including their structured cards and explicitly selected context. Switching tabs in the app, closing the drawer or changing categories preserves those turns. Sign-out, identity changes and page reloads clear them. **New chat** and **Clear chat** confirm before discarding an existing conversation.
+- Before Milestone 5.8, the session retained up to 20 turns in memory, including their structured cards and explicitly selected context. Switching tabs in the app, closing the drawer or changing categories preserves those turns. Sign-out, identity changes and page reloads clear them. **New chat** and **Clear chat** confirm before discarding an existing conversation.
 - The assistant calls existing Laravel APIs. The compatibility form, product selector, PC Builder form and sales form retain their established validation. Neither the search result nor a generated configuration saves a business record by itself.
 - A cancelled request stops the browser from awaiting its result. The current API has no server-side cancellation contract for active generation. Existing inference and endpoint timeouts continue to apply.
 - Natural-language search extracts a limited set of supported filters. Use explicit controls for strict limits. Wi-Fi remains a ranking cue because the current search API has no validated wireless filter. A compatibility replacement can be applied to a manual PC Build. Regenerate the plan to obtain a fresh sales token for a different part list.
+
+See the [Milestone 5.8 guide](ai-conversations.md) for saved history and follow-up behavior.
 
 ## Verification and screenshots
 

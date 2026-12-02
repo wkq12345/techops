@@ -1,7 +1,9 @@
 [CmdletBinding()]
 param(
     [Parameter(Mandatory)][string]$Archive,
-    [switch]$PythonTests
+    [switch]$PythonTests,
+    [switch]$Benchmarks,
+    [string]$AiImage
 )
 
 $ErrorActionPreference = 'Stop'
@@ -12,7 +14,7 @@ $postgres = "$network-postgres"
 $redis = "$network-redis"
 $hardware = "$network-ai"
 $postgresImage = 'pgvector/pgvector:0.8.7-pg18'
-$aiImage = 'techops-dev-hardware-ai'
+if (-not $AiImage) { $AiImage = 'techops-dev-hardware-ai' }
 $createdContainers = @()
 $database = 'techops_search'
 $password = [guid]::NewGuid().ToString('N')
@@ -66,14 +68,24 @@ try {
     $probe = "import os,time,urllib.request as u; r=u.Request('http://127.0.0.1:8080/health',headers={'Authorization':'Bearer '+os.environ['HARDWARE_API_TOKEN']}); exec('for attempt in range(35):\n try:\n  u.urlopen(r,timeout=3).close()\n  break\n except OSError:\n  time.sleep(1)\nelse:\n raise SystemExit(1)')"
     Invoke-LocalDocker exec $hardware python -c $probe
 
+    Invoke-LocalDocker @php artisan migrate --force --path=database/migrations/2026_12_01_000100_create_ai_conversation_tables.php
     Invoke-LocalDocker @php artisan db:seed --class=SearchInventorySeeder --no-interaction
     Invoke-LocalDocker @php artisan db:seed --class=SearchInventorySeeder --no-interaction
     foreach ($test in 'SearchInventorySmoke', 'HardwareCompatibilitySmoke', 'TechnicalAssistantSmoke', 'PcBuildAgentSmoke', 'LocalRedisSmoke') {
         Invoke-LocalDocker @php "tests/$test.php"
     }
+    if ($Benchmarks) {
+        foreach ($split in 'dev', 'held_out') {
+            Invoke-LocalDocker exec $hardware python -m hardware_ai evaluate --split $split
+        }
+        Invoke-LocalDocker exec $hardware python -m hardware_ai.evaluate_knowledge
+        Invoke-LocalDocker cp (Join-Path $root 'hardware-ai/hardware_ai/evaluate_optimisations.py') "$($hardware):/tmp/techops-optimisation-evaluation.py"
+        Invoke-LocalDocker cp (Join-Path $root 'hardware-ai/data/optimisation-evaluation.json') "$($hardware):/tmp/techops-optimisation-evaluation.json"
+        Invoke-LocalDocker exec -e PYTHONPATH=/app $hardware python /tmp/techops-optimisation-evaluation.py
+    }
     if ($PythonTests) {
         $mount = "type=bind,source=$(Join-Path $root 'hardware-ai/tests'),target=/app/tests,readonly"
-        Invoke-LocalDocker run --rm --network $network @commonAi --env HARDWARE_RUN_PG_INTEGRATION=1 --mount $mount $pythonImage python -m pytest -q -p no:cacheprovider /app/tests/test_search_postgres.py
+        Invoke-LocalDocker run --rm --network $network @commonAi --env HARDWARE_RUN_PG_INTEGRATION=1 --env TECHOPS_RAG_POSTGRES_TEST=1 --mount $mount $pythonImage python -m pytest -q -p no:cacheprovider /app/tests/test_search_postgres.py /app/tests/test_knowledge.py::test_real_document_embeddings_and_hard_filters
     }
 } finally {
     foreach ($container in $createdContainers) {

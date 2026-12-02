@@ -18,6 +18,7 @@ class TechnicalAssistantController
         abort_unless(app()->environment('local') && config('hardware-search.rag_enabled'), 404);
 
         $input = $request->validate([
+            'hardware_id' => ['sometimes', 'integer', 'min:1'],
             'question' => ['required', 'string', 'min:3', 'max:600'],
             'context' => ['sometimes', 'required', 'array:type,id'],
             'context.type' => ['required_with:context', 'in:product,repair'],
@@ -25,6 +26,12 @@ class TechnicalAssistantController
         ]);
 
         $payload = ['question' => $input['question']];
+        if (!isset($input['context']) && isset($input['hardware_id'])) {
+            $hardware = DB::table('hardware_catalogue')->select('id', 'model', 'vendor')->find($input['hardware_id']);
+            abort_if($hardware === null, 404);
+            $payload['hardware_id'] = (int) $hardware->id;
+            $payload['question'] = Str::limit($hardware->vendor.' '.$hardware->model, 96, '').': '.Str::limit($input['question'], 500, '');
+        }
         if (isset($input['context'])) {
             $context = $input['context'];
             if ($context['type'] === 'product') {
@@ -54,7 +61,7 @@ class TechnicalAssistantController
 
         try {
             $response = Http::acceptJson()->asJson()->withToken($token)->connectTimeout(2)
-                ->timeout(config('hardware-search.rag_proxy_timeout', 22))->withoutRedirecting()->post(rtrim($url, '/').'/knowledge/answer', $payload);
+                ->timeout(min(config('hardware-search.rag_proxy_timeout', 22), $request->attributes->getInt('ai_tool_timeout', PHP_INT_MAX) - 2))->withoutRedirecting()->post(rtrim($url, '/').'/knowledge/answer', $payload);
         } catch (ConnectionException) {
             return $this->unavailable();
         }

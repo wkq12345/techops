@@ -28,8 +28,11 @@ export const money = new Intl.NumberFormat('en-MY', { style: 'currency', currenc
 
 export function searchFilters(query: string, context?: Context['filters']): SearchFilters {
   const filters: SearchFilters = Object.fromEntries(Object.entries(context ?? {}).filter(([, value]) => value != null))
-  const budget = query.match(/\b(?:under|below|up to|at most|max(?:imum)?(?: budget)?)\s*RM\s*([\d,]+(?:\.\d+)?)/i)?.[1]
-  if (budget) filters.max_price = Number(budget.replaceAll(',', ''))
+  const budget = query.match(/\b(?:under|below|up to|at most|max(?:imum)?(?: budget)?)\s*(?:RM|MYR)\s*(\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d{1,2}))?\s*(k\b)?(?!\d|[,.]\d)/i)
+  if (budget) {
+    const value = Number(budget[1].replaceAll(',', '') + (budget[2] ? '.' + budget[2] : '')) * (budget[3] ? 1000 : 1)
+    if (value <= 1_000_000_000) filters.max_price = value
+  }
   if (/\bin[- ]stock\b/i.test(query)) filters.in_stock = true
   const category = [
     [/\b(?:motherboard|mainboard)s?\b/i, 'motherboard'], [/\b(?:GPU|graphics card)s?\b/i, 'gpu'],

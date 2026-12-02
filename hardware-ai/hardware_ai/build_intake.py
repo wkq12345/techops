@@ -65,16 +65,18 @@ def clarify(requirements):
 
 def check_grounding(data, message):
     budget_matches = re.finditer(
-        r"\b(?:MYR|RM)\s*([0-9][0-9,]*(?:\.\d{1,2})?)\s*(k\b)?", message, re.IGNORECASE
+        r"\b(?:MYR|RM)\s*(\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d{1,2}))?\s*(k\b)?(?!\d|[,.]\d)", message, re.IGNORECASE
     )
-    budgets = {float(item[1].replace(",", "")) * (1000 if item[2] else 1) for item in budget_matches}
-    if len(budgets) == 1 and not re.search(r"\b(?:USD|SGD|EUR|GBP)\b", message, re.IGNORECASE):
+    budgets = {float(item[1].replace(",", "") + ("." + item[2] if item[2] else ""))
+               * (1000 if item[3] else 1) for item in budget_matches}
+    if len(budgets) == 1 and 0 < next(iter(budgets)) <= 1_000_000 and not re.search(r"\b(?:USD|SGD|EUR|GBP)\b", message, re.IGNORECASE):
         data.max_budget = next(iter(budgets))
         data.currency = "MYR"
     else:
         data.max_budget = None
+        data.currency = None
     stock_required = re.search(
-        r"\b(?:all parts in stock|in[- ]stock (?:parts only|only)|only (?:want )?in[- ]stock|must be in stock)\b",
+        r"\b(?:all parts in stock|in[- ]stock (?:parts only|only)|only (?:want |use )?in[- ]stock|must be in stock|all purchased components(?: must be)? in stock)\b",
         message, re.IGNORECASE,
     )
     stock_optional = re.search(
@@ -88,22 +90,43 @@ def check_grounding(data, message):
             data.usage = None
     fields = {"ram": "min_ram_gb", "storage": "min_storage_gb", "vram": "min_vram_gb"}
     for label, field in fields.items():
-        pattern = rf"(?<![A-Za-z])(?:{label}\s+(?:at least\s+)?(\d+)\s*(GB|TB)|(\d+)\s*(GB|TB)\s+{label}\b)"
+        target = r"(?:storage|NVMe|SSD)" if label == "storage" else label
+        pattern = rf"\b(?:{target}\s*(?:of\s+|at least\s+|minimum\s+|:\s*)?(\d+(?:\.\d+)?)\s*(GB|TB)|(\d+(?:\.\d+)?)\s*(GB|TB)\s+(?:of\s+)?{target}\b)"
         matches = set()
         for match in re.finditer(pattern, message, re.IGNORECASE):
             amount, unit = (match[1], match[2]) if match[1] else (match[3], match[4])
-            matches.add(int(amount) * (1000 if unit.upper() == "TB" else 1))
-        if len(matches) == 1:
-            setattr(data, field, next(iter(matches)))
-        elif matches:
+            matches.add(float(amount) * (1000 if unit.upper() == "TB" else 1))
+        maximum = {"ram": 4096, "storage": 100_000, "vram": 192}[label]
+        stated = next(iter(matches), 0)
+        if len(matches) == 1 and stated.is_integer() and 1 <= stated <= maximum:
+            setattr(data, field, int(stated))
+        elif matches or getattr(data, field) is not None:
             setattr(data, field, None)
             data.clarification = f"Confirm the minimum {label.upper()} capacity."
+    vendors = re.compile(r"\b(?P<strength>only|require|must use|prefer)\s+(?:an?\s+)?(?P<name>AMD|Intel|NVIDIA|ASUS|MSI|Gigabyte)\s+(?P<category>CPU|processor|GPU|graphics card|motherboard)\b", re.I)
+    proposed_manufacturers = data.manufacturers
+    manufacturers = {}
+    for match in vendors.finditer(message):
+        category = {"processor": "cpu", "graphics card": "gpu"}.get(match["category"].lower(), match["category"].lower())
+        rule = Manufacturer(category=category, name=match["name"], required=match["strength"].lower() != "prefer")
+        manufacturers[category, rule.name.casefold(), rule.required] = rule
+    data.manufacturers = list(manufacturers.values())
+    if not data.manufacturers and proposed_manufacturers:
+        data.clarification = data.clarification or "Confirm the manufacturer and whether it is required."
+    elif len({rule.category for rule in data.manufacturers}) < len(data.manufacturers):
+        data.manufacturers = []
+        data.clarification = "Confirm one manufacturer and priority per component category."
     explicit_ids = {int(item) for item in re.findall(r"\b(?:product\s+id|product\s+#)\s*(\d+)\b", message, re.IGNORECASE)}
-    extracted_ids = set(data.retained_ids + data.required_ids)
-    if not extracted_ids <= explicit_ids or explicit_ids - extracted_ids:
+    retained = {int(item) for item in re.findall(r"\b(?:keep|retain|reuse)\s+(?:(?:my|the)\s+)?product\s+(?:id\s*|#\s*)(\d+)\b", message, re.I)}
+    required = {int(item) for item in re.findall(r"\b(?:require|include|must use)\s+(?:the\s+)?product\s+(?:id\s*|#\s*)(\d+)\b", message, re.I)}
+    if (set(data.retained_ids + data.required_ids) - explicit_ids or (required | retained) != explicit_ids
+            or retained & required or len(retained) > 7 or len(required) > 7 or 0 in explicit_ids):
         data.retained_ids = []
         data.required_ids = []
         data.clarification = "Confirm any required or retained products using the product selectors."
+    else:
+        data.retained_ids = sorted(retained)
+        data.required_ids = sorted(required)
     return data
 
 

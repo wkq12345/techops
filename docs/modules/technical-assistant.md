@@ -9,7 +9,7 @@ $dev = @('--context','desktop-linux','compose','--env-file','.env.dev','-f','com
 docker @dev exec -T hardware-ai python -m hardware_ai.knowledge data/knowledge-manifest.json
 ~~~
 
-Open [Technical Assistant](http://localhost:5173/technical-assistant) or choose **Technical Assistant** in the global **AI Assist** drawer with the `products.view` permission. The browser keeps up to 20 turns in memory during the visit. Include the model name in follow-up questions so each question can be interpreted independently.
+Open [Technical Assistant](http://localhost:5173/technical-assistant) or choose **Technical Assistant** in the global **AI Assist** drawer with the `products.view` permission. Saved conversations can use a previous cited hardware ID or a recent user-supplied model reference for follow-ups. See [conversation context](ai-conversations.md).
 
 Daily development uses [Windows Ollama](local-llm.md). Set `HARDWARE_RAG_PROVIDER=none` in the private Compose configuration and recreate the AI service to use retrieval only. The existing OpenAI adapter is available to other explicitly configured runtimes.
 

@@ -67,18 +67,28 @@ final class AiBusinessWorkflowTest extends TestCase
 
         $items = array_map(fn ($item) => ['product_id' => $item['product_id'], 'quantity' => 1, 'warehouse_id' => $warehouse->id], $candidate['items']);
         $payload = ['items' => $items, 'ai_build_token' => $candidate['sale_draft']];
+        $preview = ['calls' => [['tool' => 'prepare_sales_draft', 'arguments' => [
+            'sale_draft' => $candidate['sale_draft'], 'confirmed' => true,
+        ]]]];
+        $tools = '/api/v1/ai-tools/execute';
+        $one = $this->postJson($tools, $preview)->assertOk()->json('data.0.data');
+        $this->assertSame($one, $this->postJson($tools, $preview)->assertOk()->json('data.0.data'));
+        $this->assertDatabaseCount('sales_orders', 0);
         $this->postJson('/api/v1/sales-orders', $payload)->assertUnprocessable()->assertJsonValidationErrors('ai_build_confirmed');
         $payload['ai_build_confirmed'] = true;
         $this->actingAs(User::factory()->create())->postJson('/api/v1/sales-orders', $payload)->assertUnprocessable()->assertJsonValidationErrors('ai_build');
+        $this->postJson($tools, $preview)->assertUnprocessable();
         $this->actingAs($user);
         $changed = $payload;
         $changed['items'][0]['quantity'] = 2;
         $this->postJson('/api/v1/sales-orders', $changed)->assertUnprocessable()->assertJsonValidationErrors('ai_build');
         $changedProduct = Product::query()->findOrFail($items[0]['product_id']);
         $changedProduct->update(['selling_price' => 110]);
+        $this->postJson($tools, $preview)->assertUnprocessable();
         $this->postJson('/api/v1/sales-orders', $payload)->assertUnprocessable()->assertJsonValidationErrors('ai_build');
         $changedProduct->update(['selling_price' => 100]);
         app(InventoryService::class)->adjust($changedProduct->id, $warehouse->id, -8, 'Fixture out of stock');
+        $this->postJson($tools, $preview)->assertUnprocessable();
         $this->postJson('/api/v1/sales-orders', $payload)->assertUnprocessable()->assertJsonValidationErrors('ai_build');
         app(InventoryService::class)->adjust($changedProduct->id, $warehouse->id, 8, 'Fixture stock restored');
         $this->assertDatabaseCount('sales_orders', 0);
@@ -154,6 +164,14 @@ final class AiBusinessWorkflowTest extends TestCase
         $this->authorizeWorkflow();
         [$hardware, $product] = $this->part('cpu');
         [$otherHardware, $otherProduct] = $this->part('cpu');
+        DB::table('hardware_catalogue')->where('id', $hardware)->update(['specifications' => '{"socket":"AM5"}']);
+        $comparison = ['calls' => [['tool' => 'compare_products', 'arguments' => [
+            'parts' => [['catalogue_id' => $hardware], ['catalogue_id' => $otherHardware]],
+        ]]]];
+        $this->postJson('/api/v1/ai-tools/execute', $comparison)->assertOk()
+            ->assertJsonPath('data.0.data.0.hardware_catalogue_id', $hardware)
+            ->assertJsonPath('data.0.data.1.hardware_catalogue_id', $otherHardware)
+            ->assertJsonPath('data.0.data.0.specifications.socket', 'AM5');
         $brand = Brand::query()->create(['name' => 'Example', 'slug' => 'example']);
         $root = Category::query()->create(['name' => 'Components', 'slug' => 'components']);
         $category = Category::query()->create(['name' => 'Processors', 'slug' => 'processors', 'parent_id' => $root->id]);

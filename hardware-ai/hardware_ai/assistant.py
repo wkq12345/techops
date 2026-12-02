@@ -11,6 +11,7 @@ from typing import Protocol
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from .document_search import Evidence
+from .evidence_plan import conflicting_socket_evidence, mandatory_compatibility, topics
 
 
 class Claim(BaseModel):
@@ -142,12 +143,17 @@ def configured_provider():
 
 def evidence_context(evidence, max_chars=7000):
     selected = []
+    seen = set()
     for item in evidence:
+        key = (item.source_key, item.version, tuple(sorted(part['id'] for part in item.related_hardware if isinstance(part.get('id'), int))), ' '.join(item.content.split()).casefold())
+        if key in seen:
+            continue
         if any(INSTRUCTION_PATTERN.search(part) for part in (item.content, item.title, item.heading, item.version)):
             continue
         length = len(item.content) + len(item.title) + len(item.version) + len(item.heading) + 50
         if length <= max_chars:
             selected.append(item)
+            seen.add(key)
             max_chars -= length
     return selected
 
@@ -173,13 +179,17 @@ def validated_claims(selection, evidence):
     return claims
 
 
-def answer(question, retrieved, provider: Provider | None, max_chars=7000):
+def answer(question, retrieved, provider: Provider | None, max_chars=7000, *, required_topics=()):
     evidence = evidence_context(retrieved, max_chars)
     if not evidence or INSTRUCTION_PATTERN.search(question) or GUARANTEE_PATTERN.search(question):
         return {"status": "insufficient_evidence", "claims": [], "sources": []}
     fallback = {"status": "retrieval_only", "claims": [], "sources": [
         item.model_dump(mode="json", exclude={"score"}) for item in evidence
     ]}
+    if mandatory_compatibility(question):
+        return {**fallback, 'reason': 'compatibility_check_required'}
+    if conflicting_socket_evidence(question, evidence):
+        return {**fallback, 'reason': 'conflicting_sources'}
     if provider is None:
         return fallback
     started = monotonic()
@@ -195,4 +205,14 @@ def answer(question, retrieved, provider: Provider | None, max_chars=7000):
              "first_token_ms": result.first_token_ms, "tokens_per_second": result.tokens_per_second,
              "invalid_references": result.invalid_references}
     logger.info("Technical assistant usage: %s", usage)
+    if result.invalid_references or (result.selection.claims and not claims):
+        return {**fallback, "reason": "citation_validation_failed", "usage": usage}
+    requested = set(required_topics)
+    if re.search(r"\b(?:what|which)\s+sockets?\b", question, re.I):
+        requested.add("socket")
+    if requested and claims:
+        relevant = [claim for claim in claims if requested & topics(claim["text"])]
+        if not requested <= set().union(*(topics(claim["text"]) for claim in relevant)):
+            return {**fallback, "reason": "insufficient_claim_coverage", "usage": usage}
+        claims = relevant
     return {"status": "answered" if claims else "insufficient_evidence", "claims": claims, "sources": [], "usage": usage}

@@ -61,6 +61,12 @@
 .ai-assist-confirm { background: var(--background); }
 .ai-assist-confirm p { margin: 0 0 6px; }
 .ai-assist-confirm button + button { margin-inline-start: 6px; }
+.ai-assist-comparison { overflow-x: auto; }
+.ai-assist-comparison table { width: 100%; border-collapse: collapse; }
+.ai-assist-comparison :is(th, td) { text-align: start; padding: 6px; border-block-end: 1px solid var(--border); }
+.ai-assist-comparison tbody th { font-weight: 500; }
+.ai-assist-tool-events { margin: 8px 0 0; padding-inline-start: 18px; color: var(--muted); font-size: 0.75rem; }
+
 .ai-assist-notice { margin: 0; padding: 6px var(--space-4); color: var(--muted); }
 .ai-assist-composer { display: grid; gap: 8px; border-top: 1px solid var(--border); border-bottom: 0; }
 .ai-assist-composer textarea { box-sizing: border-box; width: 100%; padding: 8px; resize: vertical; max-height: 28vh; border: 1px solid var(--border); border-radius: 5px; font: inherit; }
@@ -90,3 +96,13 @@
   .ai-assist-drawer[open] { display: none; }
   body:has(.ai-assist-drawer[open]:not(:modal)) .app-shell { margin-inline-end: 0; }
 }
+
+.ai-assist-history { max-height: 34vh; overflow: auto; padding: var(--space-2) var(--space-4); border-bottom: 1px solid var(--border); }
+.ai-assist-history ul { list-style: none; padding: 0; margin: var(--space-2) 0; display: grid; gap: var(--space-1); }
+.ai-assist-history li button { width: 100%; height: auto; min-height: 34px; padding-block: 5px; justify-content: space-between; white-space: normal; text-align: start; color: var(--foreground); }
+.ai-assist-history li button[aria-current='true'] { background: var(--primary-soft); color: var(--primary); }
+.ai-assist-history li time { color: var(--muted); font-size: var(--text-xs); }
+.ai-assist-history form { display: flex; gap: var(--space-2); }
+.ai-assist-history input { min-width: 0; border: 1px solid var(--border); background: var(--surface); color: var(--foreground); border-radius: var(--radius-sm); }
+
+.ai-assist-saved-build { padding: var(--space-2) var(--space-4); border-bottom: 1px solid var(--border); max-height: 25vh; overflow: auto; }
