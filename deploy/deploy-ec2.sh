@@ -202,18 +202,53 @@ COMPOSE=(docker compose --env-file .env.ec2 -f compose.ec2.yml)
 
 "${COMPOSE[@]}" config --quiet
 
-# 9. Check database migrations
+
+# 9. Check and apply database migrations
 echo "Checking database migrations..."
 
-MIGRATION_STATUS=$("${COMPOSE[@]}" run --rm --no-deps \
-    backend php artisan migrate:status --no-ansi)
+if ! MIGRATION_STATUS=$("${COMPOSE[@]}" run --rm --no-deps \
+    --pull never backend php artisan migrate:status --no-ansi 2>&1); then
+
+    echo "$MIGRATION_STATUS"
+    echo "ERROR: Unable to verify database migration status."
+    exit 1
+fi
 
 echo "$MIGRATION_STATUS"
 
 if grep -qi "Pending" <<< "$MIGRATION_STATUS"; then
-    echo "ERROR: Pending migrations require manual review."
+    echo "Pending migrations detected."
+    echo "Applying database migrations..."
+
+    if ! "${COMPOSE[@]}" run --rm --no-deps \
+        --pull never backend php artisan migrate --force --no-ansi; then
+
+        echo "ERROR: Database migration failed."
+        echo "Deployment aborted. Manual database review required."
+        exit 1
+    fi
+
+    echo "Database migrations completed successfully."
+else
+    echo "No pending database migrations."
+fi
+
+# Verify migration status after execution
+if ! MIGRATION_STATUS=$("${COMPOSE[@]}" run --rm --no-deps \
+    --pull never backend php artisan migrate:status --no-ansi 2>&1); then
+
+    echo "$MIGRATION_STATUS"
+    echo "ERROR: Post-migration verification failed."
     exit 1
 fi
+
+echo "$MIGRATION_STATUS"
+
+if grep -qi "Pending" <<< "$MIGRATION_STATUS"; then
+    echo "ERROR: Pending migrations still exist."
+    exit 1
+fi
+
 
 # 10. Deploy application
 echo "Recreating application containers..."
