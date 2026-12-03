@@ -1,0 +1,7 @@
+services:
+  web:
+    image: nginx:alpine
+    ports:
+      - "127.0.0.1:18090:80"
+    volumes:
+      - ./${TEST_VERSION}:/usr/share/nginx/html:ro

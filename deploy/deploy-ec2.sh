@@ -171,11 +171,16 @@ aws ecr get-login-password --region "$AWS_REGION" |
 
 # Check infrastructure configuration compatibility
 for BASE_SHA in "$PREVIOUS_SHA" HEAD; do
-    if ! sudo -u ssm-user git diff --quiet \
+    if ! sudo -u ssm-user git diff --quiet --ignore-blank-lines \
         "$BASE_SHA" "$RELEASE_SHA" -- \
         compose.ec2.yml deploy/Caddyfile; then
 
         echo "ERROR: Infrastructure configuration has changed."
+
+        sudo -u ssm-user git diff --ignore-blank-lines \
+            "$BASE_SHA" "$RELEASE_SHA" -- \
+            compose.ec2.yml deploy/Caddyfile
+
         echo "Manual review is required."
         exit 1
     fi

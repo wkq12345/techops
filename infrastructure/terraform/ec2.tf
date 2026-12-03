@@ -12,7 +12,7 @@ resource "aws_instance" "techops" {
 
   # Access and permissions
   key_name             = "techops"
-  iam_instance_profile = "TechOpsEC2Role"
+  iam_instance_profile = aws_iam_instance_profile.ec2.name
 
   # Instance configuration
   monitoring                           = false
