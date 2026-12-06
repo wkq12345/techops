@@ -69,5 +69,9 @@ resource "aws_instance" "techops" {
   # Prevent accidental destruction
   lifecycle {
     prevent_destroy = true
+
+    ignore_changes = [
+      associate_public_ip_address
+    ]
   }
 }
