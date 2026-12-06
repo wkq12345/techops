@@ -1,9 +1,10 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { Button } from '../../components/ui/Button'
 import { Field } from '../../components/ui/Field'
 import { StatusBadge } from '../../components/ui/StatusBadge'
 import { apiClient } from '../../services/api-client'
+import { runTool } from '../assistant/tool-client'
 import { getFormError } from '../auth/form-error'
 import { CompatibilityFindings } from './HardwareCompatibility'
 
@@ -12,7 +13,7 @@ const categories = ['cpu', 'motherboard', 'ram', 'gpu', 'psu', 'case', 'storage'
 type Category = typeof categories[number]
 type Findings = Parameters<typeof CompatibilityFindings>[0]['results']
 interface Manufacturer { category: Category; name: string; required: boolean }
-interface Requirements {
+export interface Requirements {
   max_budget?: number
   currency?: string
   usage?: string
@@ -41,7 +42,7 @@ export interface Candidate {
   findings: Findings; technical_evidence?: Array<{ id: number; title: string; url: string }>
 }
 export type BuildSaleCandidate = Candidate & { sale_draft: string }
-interface Plan {
+export interface Plan {
   status: string; message: string; steps: ToolStep[]; search_limited?: boolean; preference_note?: string
   quotation?: Candidate
   alternatives?: Candidate[]
@@ -68,10 +69,15 @@ export async function extractBuildRequirements(message: string, signal: AbortSig
 
 export interface BuildDraft { items: Candidate['items']; budget?: number }
 
-export function PcBuildAgent({ intake, onSaleDraft, onBuildDraft, onValidate }: {
+export function PcBuildAgent({ intake, onSaleDraft, onBuildDraft, onValidate, onPreview, onBusyChange, orchestrated = false, stale = false, locked = false }: {
   intake: Intake
   onSaleDraft?: (candidate: BuildSaleCandidate) => void
   onBuildDraft?: (build: BuildDraft) => void
+  onBusyChange?: (busy: boolean) => void
+  orchestrated?: boolean
+  stale?: boolean
+  locked?: boolean
+  onPreview?: (requirements: Requirements, candidate?: Candidate) => void
   onValidate?: (candidate: Candidate) => void
 }) {
   const [requirements, setRequirements] = useState<Requirements>({ currency: 'MYR', ...intake.requirements })
@@ -83,11 +89,13 @@ export function PcBuildAgent({ intake, onSaleDraft, onBuildDraft, onValidate }: 
     queryFn: async () => (await apiClient.get<{ data: Offer[] }>('/api/v1/hardware-compatibility/options')).data.data.filter(item => item.product_id),
   })
   const plan = useMutation({
-    mutationFn: async () => (await apiClient.post<{ data: Plan }>(`${root}/plan`, { requirements, confirmed }, { timeout: 22_000 })).data.data,
+    mutationFn: async () => orchestrated ? runTool<Plan>('generate_pc_build', { requirements, confirmed }) : (await apiClient.post<{ data: Plan }>(`${root}/plan`, { requirements, confirmed }, { timeout: 22_000 })).data.data,
+    onSuccess: result => onPreview?.(requirements, result.quotation),
   })
   const busy = plan.isPending
+  useEffect(() => { if (!stale) { onBusyChange?.(busy); return () => onBusyChange?.(false) } }, [busy, onBusyChange, stale])
   const candidate = alternative === null ? plan.data?.quotation : plan.data?.alternatives?.[alternative]
-  const canTransfer = candidate?.sale_draft && candidate.items.some(item => !item.retained)
+  const canTransfer = !stale && !locked && candidate?.sale_draft && candidate.items.some(item => !item.retained)
     && candidate.items.every(item => item.retained || item.in_stock === true)
 
   function edit(next: Partial<Requirements>) {
@@ -100,14 +108,15 @@ export function PcBuildAgent({ intake, onSaleDraft, onBuildDraft, onValidate }: 
 
   return <div className="ai-assist-build ai-form-controls">
     <section className="ai-assist-card" aria-label="Build requirements">
+    {stale && <p className="muted-text">A newer build request is available below.</p>}
     {intake.questions.map(question => <p key={question}>{question}</p>)}
     {intake.status === 'manual_review' && <p className="alert alert-warning" role="status">Local extraction is unavailable. Enter requirements to continue.</p>}
     {!reviewOpen && <Button size="small" onClick={() => setReviewOpen(true)}>Edit requirements</Button>}
     <form hidden={!reviewOpen} onSubmit={event => {
       event.preventDefault()
-      if (confirmed && !busy) { setAlternative(null); plan.mutate(undefined, { onSuccess: () => setReviewOpen(false) }) }
+      if (confirmed && !busy && !stale && !locked) { setAlternative(null); plan.mutate(undefined, { onSuccess: () => setReviewOpen(false) }) }
     }}>
-      <fieldset disabled={busy} className="compatibility-fields">
+      <fieldset disabled={busy || stale || locked} className="compatibility-fields">
         <h4>Review requirements</h4>
         <div className="order-form-grid">
           <Field label="Maximum budget (MYR)" required><input required type="number" min="0.01" max="1000000" step="0.01"
@@ -162,7 +171,7 @@ export function PcBuildAgent({ intake, onSaleDraft, onBuildDraft, onValidate }: 
     </section>
     <section className="ai-assist-build-preview" aria-label="Build preview">
     {plan.isPending && <p role="status">Checking inventory, prices and compatibility…</p>}
-    {!reviewOpen && confirmed && <Button size="small" disabled={busy} onClick={() => { setAlternative(null); plan.mutate() }}>Regenerate configuration</Button>}
+    {!reviewOpen && confirmed && !stale && <Button size="small" disabled={busy || locked} onClick={() => { setAlternative(null); plan.mutate() }}>Regenerate configuration</Button>}
     {plan.isError && <div role="alert" className="alert alert-error">{getFormError(plan.error)}</div>}
     {plan.data && <section className="compatibility-results ai-build-results">
       <h3>Build result</h3><p role="status">{plan.data.message}</p>
@@ -173,8 +182,8 @@ export function PcBuildAgent({ intake, onSaleDraft, onBuildDraft, onValidate }: 
         <Quote candidate={candidate} />
         {requirements.max_budget != null && <p>Remaining budget RM {(requirements.max_budget - Number(candidate.total)).toFixed(2)}</p>}
         <div className="ai-assist-actions">
-          {onBuildDraft && <Button size="small" onClick={() => onBuildDraft({ items: candidate.items, budget: requirements.max_budget })}>Apply to PC Builder</Button>}
-          {onValidate && <Button size="small" onClick={() => onValidate(candidate)}>Validate or replace components</Button>}
+          {onBuildDraft && !stale && !locked && <Button size="small" onClick={() => onBuildDraft({ items: candidate.items, budget: requirements.max_budget })}>Apply to PC Builder</Button>}
+          {onValidate && !locked && <Button size="small" onClick={() => onValidate(candidate)}>Validate or replace components</Button>}
         </div>
         {(candidate.technical_evidence ?? []).filter(source => source.url.startsWith('https://')).map(source =>
           <p key={source.id}><a href={source.url} target="_blank" rel="noopener noreferrer">{source.title}</a></p>)}
@@ -182,8 +191,8 @@ export function PcBuildAgent({ intake, onSaleDraft, onBuildDraft, onValidate }: 
         {onSaleDraft && canTransfer && <Button variant="primary" onClick={() => onSaleDraft({ ...candidate, sale_draft: candidate.sale_draft! })}>Use selected build in sales draft</Button>}
       </>}
       {!!plan.data.alternatives?.length && <div className="resource-actions">
-        {alternative !== null && <Button onClick={() => setAlternative(null)}>Select recommended build</Button>}
-        {plan.data.alternatives.map((replacement, index) => <Button key={index} disabled={alternative === index} onClick={() => setAlternative(index)}>
+        {alternative !== null && <Button disabled={stale || locked || busy} onClick={() => { setAlternative(null); onPreview?.(requirements, plan.data?.quotation) }}>Select recommended build</Button>}
+        {plan.data.alternatives.map((replacement, index) => <Button key={index} disabled={stale || locked || busy || alternative === index} onClick={() => { setAlternative(index); onPreview?.(requirements, replacement) }}>
           Select alternative {index + 1} (RM {replacement.total})
         </Button>)}
       </div>}

@@ -19,6 +19,7 @@ Code-reviewed on 2026-11-21. These guides describe implementation, not a claim t
 | Access | [Authentication/account](modules/authentication.md), [Users/roles](modules/users-and-roles.md) |
 | Overview | [Dashboard/reports](modules/dashboard-and-reports.md) |
 | Catalog | [Products](modules/products.md), [Categories](modules/categories.md), [Brands](modules/brands.md), [Attributes/compatibility](modules/attributes-and-compatibility.md) |
+| AI conversations | [Milestone 5.8](modules/ai-conversations.md) |
 | Global AI Assistant | [Milestone 5.7 workflows and verification](modules/global-ai-assistant.md) |
 | Technical Assistant | [Setup and architecture](modules/technical-assistant.md), [Milestone 3 benchmark](modules/technical-assistant-report.md), [Local Ollama setup](modules/local-llm.md) |
 | Hardware compatibility | [Engine and API](modules/hardware-compatibility.md), [Evaluation and coverage](modules/hardware-compatibility-report.md) |
@@ -53,3 +54,5 @@ Use the [module template](MODULE_TEMPLATE.md) when introducing a new module.
 
 - [Local development](modules/development-environment.md)
 - [Redis development and learning roadmap](modules/redis-development.md)
+- [AI tool orchestration](modules/ai-tool-orchestration.md)
+- [Search and RAG optimisation](modules/search-rag-optimisation.md)

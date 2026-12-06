@@ -7,6 +7,7 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from .assistant import answer, configured_provider
 from .document_search import DocumentQuery, retrieve_documents
+from .evidence_plan import facets, retrieve_for_answer
 from .ollama_provider import OllamaProvider
 
 
@@ -46,6 +47,7 @@ def register(app, encoder):
     @app.post("/knowledge/answer")
     def technical_answer(request: DocumentQuery):
         started = monotonic()
-        evidence = retrieve(request)
+        evidence = retrieve_for_answer(request, retrieve)
         elapsed = round((monotonic() - started) * 1000, 2)
-        return {**answer(request.question, evidence, provider), "retrieval_ms": elapsed}
+        required = facets(request.question) if request.hardware_id else []
+        return {**answer(request.question, evidence, provider, required_topics=required), "retrieval_ms": elapsed}

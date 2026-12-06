@@ -15,6 +15,9 @@ class DocumentQuery(BaseModel):
     limit: int = Field(default=6, ge=1, le=12)
     manufacturer: str | None = Field(default=None, min_length=1, max_length=80)
     category: Literal["cpu", "gpu", "motherboard", "ram", "storage", "psu", "case"] | None = None
+    source_key: str | None = Field(default=None, min_length=1, max_length=80)
+    publisher: str | None = Field(default=None, min_length=1, max_length=80)
+    version: str | None = Field(default=None, min_length=1, max_length=40)
     hardware_id: int | None = Field(default=None, gt=0)
 
 
@@ -39,7 +42,12 @@ WITH matched AS (
   FROM hardware_documents d
   JOIN hardware_document_parts l ON l.document_id=d.id
   JOIN hardware_catalogue p ON p.id=l.hardware_catalogue_id
-  WHERE d.id = (SELECT max(latest.id) FROM hardware_documents latest WHERE latest.source_key=d.source_key)
+  WHERE (cast(:source_key AS text) IS NULL OR d.source_key=:source_key)
+    AND (cast(:publisher AS text) IS NULL OR lower(d.publisher)=lower(:publisher))
+    AND (cast(:version AS text) IS NULL OR d.version=:version)
+    AND d.id = (SELECT max(latest.id) FROM hardware_documents latest
+                WHERE latest.source_key=d.source_key
+                AND (cast(:version AS text) IS NULL OR latest.version=:version))
     AND (cast(:manufacturer AS text) IS NULL OR lower(p.vendor)=lower(:manufacturer))
     AND (cast(:category AS text) IS NULL OR p.category=:category)
     AND (cast(:hardware_id AS bigint) IS NULL OR p.id=:hardware_id)
@@ -95,7 +103,8 @@ def retrieve_documents(engine, query: DocumentQuery, encoder, threshold=0.40):
         scores = {row["id"]: row[key] for row in ranked}
     selected = {}
     for row in ranked:
-        selected.setdefault(row["content_checksum"], Evidence(**row, score=scores[row["id"]]))
+        if row["content_checksum"] not in selected:
+            selected[row["content_checksum"]] = Evidence(**row, score=scores[row["id"]])
         if len(selected) == query.limit:
             break
     return list(selected.values())

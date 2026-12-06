@@ -6,6 +6,7 @@ No browser API request in this test reaches Laravel or Ollama.
 
 import argparse
 from pathlib import Path
+from types import SimpleNamespace
 import re
 from urllib.parse import urlparse
 
@@ -39,15 +40,49 @@ class Fixture:
         self.sales = []
         self.contexts = []
         self.signed_in = True
+        self.chats = {}
 
     def dispatch(self, route):
         path = urlparse(route.request.url).path
         method = route.request.method
-        payload = route.request.post_data_json if method in {"POST", "PUT"} else None
+        payload = route.request.post_data_json if method in {"POST", "PUT", "PATCH"} else None
 
         def deliver(data, **kwargs):
             route.fulfill(json={"data": data}, **kwargs)
 
+        if path == "/api/v1/ai-tools/execute":
+            destinations = {
+                "search_products": "/api/v1/hardware-search",
+                "validate_compatibility": "/api/v1/hardware-compatibility/validate",
+                "generate_pc_build": "/api/v1/pc-build-agent/plan",
+                "retrieve_knowledge": "/api/v1/technical-assistant",
+            }
+            outcomes = []
+            for call in payload["calls"]:
+                tool, arguments = call["tool"], call["arguments"]
+                if tool == "compare_products":
+                    parts = arguments["parts"]
+                    assert [item["catalogue_id"] for item in parts] == [1, 2]
+                    outcomes.append({"tool": tool, "status": 200, "executed": True, "duration_ms": 1,
+                                     "data": [{"hardware_catalogue_id": i, "name": name, "specifications": {"socket": "AM5"}}
+                                              for i, name in [(1, NAMES[0]), (2, "Reference CPU")]]})
+                    continue
+                if tool == "prepare_sales_draft":
+                    assert arguments["confirmed"] and arguments["sale_draft"] == "alternative-1"
+                    outcomes.append({"tool": tool, "status": 200, "data": {"sale_draft": arguments["sale_draft"],
+                                         "items": [{"product_id": i, "quantity": 1} for i in range(1, 8)]},
+                                     "executed": True, "duration_ms": 1})
+                    continue
+
+                def respond(*, json, status=200):
+                    outcomes.append({"tool": tool, "status": status, "data": json["data"],
+                                     "executed": True, "duration_ms": 1})
+
+                self.dispatch(SimpleNamespace(
+                    request=SimpleNamespace(url=destinations[tool], method="POST", post_data_json=arguments),
+                    fulfill=respond,
+                ))
+            return deliver(outcomes)
         if path == "/api/v1/auth/user":
             if not self.signed_in:
                 return deliver(None, status=401)
@@ -58,6 +93,31 @@ class Fixture:
         if path == "/api/v1/auth/login":
             self.signed_in = True
             return deliver({"id": 1, "name": "Workflow Demo", "email": "demo@example.test", "roles": [self.role], "permissions": self.permissions})
+        if path == "/api/v1/ai-conversations":
+            if method == "GET":
+                return route.fulfill(json={"data": list(reversed(list(self.chats.values()))), "current_page": 1, "last_page": 1})
+            chat_id = len(self.chats) + 1
+            chat = {"id": chat_id, "title": payload["title"], "revision": 0, "updated_at": "2026-12-01T04:00:00Z",
+                    "working_state": {}, "messages": []}
+            self.chats[chat_id] = chat
+            return deliver(chat, status=201)
+        if path.startswith("/api/v1/ai-conversations/"):
+            parts = path.split("/")
+            chat = self.chats[int(parts[4])]
+            if method == "PATCH":
+                chat["title"] = payload["title"]
+                return deliver(chat)
+            if method == "DELETE":
+                del self.chats[chat["id"]]
+                return route.fulfill(status=204)
+            if parts[-1] == "messages":
+                assert payload["revision"] == chat["revision"]
+                chat["messages"] = [message for message in chat["messages"] if message["turn_id"] != payload["turn_id"]]
+                chat["messages"].append({"turn_id": payload["turn_id"], "payload": payload["payload"]})
+                chat["working_state"].update(payload.get("working_state", {}))
+                chat["revision"] += 1
+                return route.fulfill(json={"revision": chat["revision"]})
+            return deliver(chat)
         if path == "/api/v1/hardware-compatibility/options":
             return deliver([{"name": name, "category": category, "product_id": index, "catalogue_id": index, "generic": False}
                             for index, (name, category) in enumerate(zip(NAMES, CATEGORIES, strict=True), 1)])
@@ -107,7 +167,7 @@ class Fixture:
             return deliver({"status": "candidate", "message": "Review the unresolved checks.", "quotation": candidate, "steps": [],
                             "alternatives": [{**candidate, "sale_draft": "alternative-1"}]})
         if path == "/api/v1/technical-assistant":
-            self.contexts.append(payload["context"])
+            self.contexts.append(payload.get("context"))
             return deliver({"status": "retrieval_only", "claims": [], "sources": [SOURCE]})
         if path == "/api/v1/hardware-catalogue":
             return route.fulfill(json={"data": [{"id": 1, "model": NAMES[0], "vendor": "AMD", "version": "2.3.0",
@@ -155,7 +215,7 @@ def generate(scope):
     expect(scope.get_by_text("Purchase subtotal RM 2100.00")).to_be_visible()
 
 
-def exercise(browser, screenshots):
+def exercise(browser, screenshots, origin):
     fixture = Fixture()
     page = browser.new_page(viewport={"width": 1440, "height": 1000}, color_scheme="light")
     page.route("**/api/**", fixture.dispatch)
@@ -163,7 +223,7 @@ def exercise(browser, screenshots):
     page.on("pageerror", lambda error: errors.append(str(error)))
 
     def go(path):
-        page.goto(ORIGIN + path)
+        page.goto(origin + path)
 
     def capture(name):
         if screenshots:
@@ -309,6 +369,44 @@ def exercise(browser, screenshots):
     assert drawer.evaluate("(node) => node.getBoundingClientRect().width <= innerWidth && node.scrollWidth <= node.clientWidth + 1")
     page.get_by_role("textbox", name="Message AI Assist").press("Escape")
     expect(drawer).not_to_be_visible()
+    page.set_viewport_size({"width": 1440, "height": 1000})
+    go("/modules/products")
+    page.get_by_role("button", name="AI Assist", exact=True).click()
+    panel = page.get_by_role("dialog", name="AI Assist")
+    send(panel, "Find an AM5 processor")
+    expect(panel.get_by_text("Reference CPU")).to_be_visible()
+    history = panel.get_by_role("button", name="Conversation history")
+    expect(history).to_be_enabled()
+    history.click()
+    panel.get_by_role("button", name="Rename conversation").click()
+    panel.get_by_label("Conversation title").fill("AM5 shortlist")
+    panel.get_by_role("button", name="Save title").click()
+    expect(panel.locator(".ai-assist-context", has_text="AM5 shortlist")).to_be_visible()
+    if page.get_by_role("button", name="Switch to light mode").count():
+        page.get_by_role("button", name="Switch to light mode").click()
+    expect(page.locator("html")).to_have_attribute("data-theme", "light")
+    page.evaluate("() => document.getAnimations().forEach(animation => animation.finish())")
+    expect(panel.get_by_role("list", name="Tool results")).to_contain_text("Product search")
+    send(panel, "Compare the first two results")
+    expect(panel.get_by_role("table").get_by_role("columnheader", name="Reference CPU")).to_be_visible()
+    expect(panel.get_by_role("list", name="Tool results").last).to_contain_text("Hardware comparison")
+    capture("conversation-light")
+    page.get_by_role("button", name="Switch to dark mode").click()
+    expect(page.locator("html")).to_have_attribute("data-theme", "dark")
+    page.evaluate("() => document.getAnimations().forEach(animation => animation.finish())")
+    capture("conversation-dark")
+    page.reload()
+    page.get_by_role("button", name="AI Assist", exact=True).click()
+    panel.get_by_role("button", name="Conversation history").click()
+    panel.get_by_role("button", name=re.compile("AM5 shortlist")).click()
+    expect(panel.get_by_text("Find an AM5 processor")).to_be_visible()
+    expect(panel.get_by_text("Saved results.", exact=False)).to_be_visible()
+    send(panel, "Limit the price to RM800")
+    expect(panel.get_by_text("max price: 800", exact=False)).to_be_visible()
+    expect(panel.get_by_role("button", name="Clear chat")).to_be_enabled()
+    panel.get_by_role("button", name="Clear chat").click()
+    panel.get_by_role("button", name="Delete conversation").click()
+    expect(panel.get_by_text("Find an AM5 processor")).to_have_count(0)
     assert not errors, errors
     print("Browser workflows passed with mocked API responses.")
 
@@ -317,12 +415,13 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--chromium", type=Path, required=True)
     parser.add_argument("--screenshots", type=Path)
+    parser.add_argument("--origin", default=ORIGIN)
     args = parser.parse_args()
     if args.screenshots:
         args.screenshots.mkdir(parents=True, exist_ok=True)
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(executable_path=str(args.chromium), headless=True)
-        exercise(browser, args.screenshots)
+        exercise(browser, args.screenshots, args.origin)
 
 
 if __name__ == "__main__":

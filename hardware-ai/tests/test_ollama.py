@@ -28,7 +28,7 @@ def transport(monkeypatch, frames):
     monkeypatch.setattr(httpx, "AsyncClient", lambda **kwargs: client(transport=httpx.MockTransport(handler), **kwargs))
 
 
-@pytest.mark.parametrize("identifier,expected", [(1, "answered"), (999, "insufficient_evidence")])
+@pytest.mark.parametrize("identifier,expected", [(1, "answered"), (999, "retrieval_only")])
 def test_structured_stream_citations(monkeypatch, identifier, expected):
     transport(monkeypatch, [
         {"message": {"content": '{"sentence_ids":['}},
