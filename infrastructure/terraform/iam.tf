@@ -15,10 +15,11 @@ resource "aws_iam_openid_connect_provider" "github" {
   }
 }
 
-# Shared GitHub trust policy
+# GitHub ECR trust policy
 locals {
   github_trust_policy = jsonencode({
     Version = "2012-10-17"
+
     Statement = [
       {
         Effect = "Allow"
@@ -39,6 +40,38 @@ locals {
     ]
   })
 }
+
+# Shared GitHub trust policy
+locals {
+  github_deploy_trust_policy = jsonencode({
+    Version = "2012-10-17"
+
+    Statement = [
+      {
+        Effect = "Allow"
+
+        Principal = {
+          Federated = aws_iam_openid_connect_provider.github.arn
+        }
+
+        Action = "sts:AssumeRoleWithWebIdentity"
+
+        Condition = {
+          StringEquals = {
+            "token.actions.githubusercontent.com:aud" = "sts.amazonaws.com"
+
+            "token.actions.githubusercontent.com:sub" = [
+              "repo:wkq12345@203502208/techops@1468270609:ref:refs/heads/main",
+              "repo:wkq12345@203502208/techops@1468270609:environment:production",
+              "repo:wkq12345@203502208/techops@1468270609:environment:production-review"
+            ]
+          }
+        }
+      }
+    ]
+  })
+}
+
 
 # EC2 role
 resource "aws_iam_role" "ec2" {
@@ -82,7 +115,8 @@ resource "aws_iam_role" "github_deploy" {
   name                 = "TechOpsGitHubDeployRole"
   path                 = "/"
   max_session_duration = 3600
-  assume_role_policy   = local.github_trust_policy
+
+  assume_role_policy = local.github_deploy_trust_policy
 
   lifecycle {
     prevent_destroy = true
